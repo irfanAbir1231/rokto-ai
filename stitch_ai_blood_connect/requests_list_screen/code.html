@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rokto AI - Blood Requests</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config from Design System -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#f2f0f0",
+                    "on-surface-variant": "#5b403d",
+                    "surface-container-high": "#e9e8e7",
+                    "on-tertiary-fixed": "#001f27",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed-dim": "#72d4ef",
+                    "surface-tint": "#bb171c",
+                    "primary-container": "#db322f",
+                    "on-error-container": "#93000a",
+                    "surface-bright": "#fbf9f9",
+                    "surface-variant": "#e3e2e2",
+                    "on-background": "#1b1c1c",
+                    "inverse-surface": "#303031",
+                    "on-surface": "#1b1c1c",
+                    "inverse-primary": "#ffb4ac",
+                    "secondary": "#5d5f5f",
+                    "on-secondary-container": "#616363",
+                    "on-primary-fixed-variant": "#93000d",
+                    "on-tertiary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-secondary-fixed": "#1a1c1c",
+                    "outline": "#906f6c",
+                    "surface-container-low": "#f5f3f3",
+                    "on-secondary": "#ffffff",
+                    "surface-dim": "#dbdad9",
+                    "secondary-fixed-dim": "#c6c6c7",
+                    "surface-container": "#efeded",
+                    "surface-container-lowest": "#ffffff",
+                    "surface": "#fbf9f9",
+                    "on-tertiary-fixed-variant": "#004e5d",
+                    "secondary-container": "#dfe0e0",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-container": "#f9fdff",
+                    "tertiary": "#006578",
+                    "primary-fixed-dim": "#ffb4ac",
+                    "tertiary-fixed": "#afecff",
+                    "on-secondary-fixed-variant": "#454747",
+                    "outline-variant": "#e4beb9",
+                    "background": "#fbf9f9",
+                    "error": "#ba1a1a",
+                    "surface-container-highest": "#e3e2e2",
+                    "on-primary-container": "#fffbff",
+                    "on-primary-fixed": "#410002",
+                    "secondary-fixed": "#e2e2e2",
+                    "primary-fixed": "#ffdad6",
+                    "primary": "#b7131a",
+                    "tertiary-container": "#008097"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-padding": "20px",
+                    "stack-lg": "24px",
+                    "gutter": "16px",
+                    "unit": "4px",
+                    "stack-sm": "8px",
+                    "section-gap": "40px",
+                    "stack-md": "16px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Lexend"],
+                    "body-md": ["Lexend"],
+                    "headline-sm": ["Plus Jakarta Sans"],
+                    "headline-xl": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "label-sm": ["Lexend"],
+                    "body-sm": ["Lexend"],
+                    "label-md": ["Lexend"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-xl": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Utility to hide scrollbar for horizontal filter scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col antialiased">
+<!-- TopAppBar Component -->
+<header class="flex justify-between items-center px-4 h-16 w-full bg-white/80 dark:bg-slate-950/80 backdrop-blur-md docked full-width top-0 z-50 border-b border-slate-100 dark:border-slate-800 shadow-sm sticky">
+<div class="flex items-center gap-3">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 rounded-full p-2 active:scale-95 transition-transform flex items-center justify-center">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500 font-['Plus_Jakarta_Sans'] font-semibold">Rokto AI</h1>
+</div>
+<button class="hover:bg-slate-50 dark:hover:bg-slate-900 rounded-full p-1 active:scale-95 transition-transform">
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-headline-sm text-sm">
+                AR
+            </div>
+</button>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 w-full max-w-[1200px] mx-auto p-container-padding pb-32 md:pb-container-padding flex flex-col gap-section-gap">
+<!-- Header & Filters Section -->
+<section class="flex flex-col gap-stack-lg pt-4">
+<div class="flex flex-col gap-stack-sm">
+<h2 class="font-headline-xl text-on-background tracking-tight">Active Requests</h2>
+<p class="font-body-md text-on-surface-variant">Find patients matching your profile in your vicinity.</p>
+</div>
+<div class="flex flex-col gap-stack-md">
+<!-- Search Bar -->
+<div class="flex items-center bg-surface-container-low rounded-full px-5 py-3.5 gap-3 border border-outline-variant/40 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">search</span>
+<input class="bg-transparent border-none focus:ring-0 font-body-md text-on-surface w-full placeholder:text-on-surface-variant/70 outline-none" placeholder="Search by hospital, location or patient..." type="text"/>
+</div>
+<!-- Filter Chips -->
+<div class="flex gap-3 overflow-x-auto no-scrollbar pb-1 pt-1 -mx-container-padding px-container-padding md:mx-0 md:px-0">
+<button class="shrink-0 bg-primary-container text-on-primary-container px-5 py-2 rounded-full font-label-md border border-primary-container shadow-[0_2px_8px_rgba(219,50,47,0.15)] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">tune</span> All Requests
+                    </button>
+<button class="shrink-0 bg-surface-container-lowest text-on-surface px-5 py-2 rounded-full font-label-md border border-outline-variant/60 hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">bloodtype</span> A+ Group
+                    </button>
+<button class="shrink-0 bg-surface-container-lowest text-on-surface px-5 py-2 rounded-full font-label-md border border-outline-variant/60 hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">near_me</span> Under 5km
+                    </button>
+<button class="shrink-0 bg-error-container/30 text-on-error-container px-5 py-2 rounded-full font-label-md border border-error-container hover:bg-error-container/50 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">emergency</span> Urgent Only
+                    </button>
+</div>
+</div>
+</section>
+<!-- Bento Grid Requests Layout -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Featured Urgent Card (Spans larger area) -->
+<article class="col-span-1 md:col-span-8 bg-surface-container-lowest rounded-xl p-stack-lg shadow-[0_8px_24px_rgba(229,57,53,0.06)] border border-error-container/40 flex flex-col gap-stack-lg relative overflow-hidden group hover:shadow-[0_12px_32px_rgba(229,57,53,0.1)] transition-all duration-300">
+<!-- Subtle urgency background glow -->
+<div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-error-container/30 to-transparent rounded-bl-full -z-0 pointer-events-none"></div>
+<div class="relative z-10 flex flex-col h-full gap-stack-md">
+<!-- Card Header -->
+<div class="flex justify-between items-start gap-4">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 bg-error text-on-error rounded-xl flex items-center justify-center font-headline-xl shadow-md">
+                                A+
+                            </div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="bg-error text-on-error font-label-sm px-2.5 py-0.5 rounded-full flex items-center gap-1 w-fit shadow-sm">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+                                        CRITICAL
+                                    </span>
+<span class="font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> 2 hrs left
+                                    </span>
+</div>
+<h3 class="font-headline-md text-on-background mt-1">Dhaka Medical College</h3>
+<p class="font-body-sm text-on-surface-variant">General Ward, Level 3</p>
+</div>
+</div>
+<!-- Match Score Badge -->
+<div class="flex flex-col items-end hidden sm:flex bg-surface-container-low px-4 py-3 rounded-lg border border-outline-variant/30">
+<span class="font-headline-md text-tertiary flex items-baseline gap-1">98<span class="font-headline-sm">%</span></span>
+<span class="font-label-sm text-on-surface-variant">Match Score</span>
+</div>
+</div>
+<!-- Key Details Bento Row -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-y border-surface-container/60 mt-auto">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-on-surface-variant">Distance</span>
+<span class="font-body-md text-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-tertiary">location_on</span> 3.2 km</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-on-surface-variant">Requirement</span>
+<span class="font-body-md text-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-primary">water_drop</span> 2 Units</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-on-surface-variant">Patient</span>
+<span class="font-body-md text-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px] text-on-surface-variant">person</span> Rahim U.</span>
+</div>
+<div class="flex flex-col gap-1 sm:hidden">
+<span class="font-label-sm text-on-surface-variant">Match</span>
+<span class="font-body-md text-tertiary font-semibold">98% Compatible</span>
+</div>
+</div>
+<!-- Call to Action -->
+<button class="w-full bg-primary text-on-primary font-label-md py-4 rounded-xl hover:bg-surface-tint transition-colors shadow-lg shadow-primary/20 flex items-center justify-center gap-2 mt-2 group-hover:scale-[1.01]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                        Respond to Urgent Request
+                    </button>
+</div>
+</article>
+<!-- Map Context Card (Visual break) -->
+<article class="col-span-1 md:col-span-4 bg-surface-container rounded-xl overflow-hidden relative min-h-[240px] md:min-h-full flex items-end p-stack-md shadow-inner border border-outline-variant/20">
+<div class="absolute inset-0 z-0">
+<img alt="Map view of requests" class="w-full h-full object-cover opacity-60 mix-blend-multiply" data-alt="Stylized modern street map visualization with soft muted tones and vibrant red location pins indicating medical facilities" data-location="Dhaka" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd0-1kMzQHNKoFjHA1AKr_6w7xphL-QmJebPb9TSxXx_a6hmET-3ahj7-oDu8xHXILTahTh2bIUZeyn2sANPWUU0C39a6NjXPwj8xcLa0qvvDddCvK_a9R441ZHsJizWAJQJh5fQpWwQbWgb0YOJ4Tf62ow9AkMqCeJ5dD4JCw9mMPNraKw7hxDS2RdG5Qzp1Qt0pm-GAqhko9mScgdJYEPCcHM61euuW88VuR5Hn2g-kpiDubRCtYvgoqcAFlmz27FMt_gv6JePlq"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/80 to-transparent"></div>
+</div>
+<div class="relative z-10 w-full bg-surface-container-lowest/95 backdrop-blur-md p-5 rounded-lg border border-surface-container-highest shadow-sm flex flex-col gap-3 hover:shadow-md transition-shadow cursor-pointer">
+<div class="flex justify-between items-center w-full">
+<div class="flex flex-col">
+<span class="font-headline-sm text-on-surface">Explore Map View</span>
+<span class="font-body-sm text-on-surface-variant mt-0.5">12 requests near you</span>
+</div>
+<div class="bg-primary/10 text-primary w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">map</span>
+</div>
+</div>
+</div>
+</article>
+<!-- Standard Request Card 1 -->
+<article class="col-span-1 md:col-span-4 bg-surface-container-lowest rounded-xl p-stack-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/30 flex flex-col gap-stack-sm hover:shadow-[0_8px_16px_rgba(0,0,0,0.06)] transition-all">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 bg-primary-container text-on-primary-container rounded-full flex items-center justify-center font-headline-sm border border-primary/10">
+                            A-
+                        </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-on-background text-lg leading-tight">Square Hospital</h3>
+<span class="font-label-sm text-on-surface-variant mt-0.5">Tomorrow, 10 AM</span>
+</div>
+</div>
+<div class="bg-surface-container-high text-on-surface-variant font-label-sm px-2.5 py-1 rounded-md">85% Match</div>
+</div>
+<div class="flex flex-col gap-2 flex-1 bg-surface-container-low/50 rounded-lg p-3 border border-surface-container">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">water_drop</span> 1 Unit Needed</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-tertiary">location_on</span> 5.1 km away</span>
+</div>
+</div>
+<button class="mt-2 w-full bg-transparent border border-primary text-primary font-label-md py-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center justify-center gap-2">
+                    Review Details
+                </button>
+</article>
+<!-- Standard Request Card 2 -->
+<article class="col-span-1 md:col-span-4 bg-surface-container-lowest rounded-xl p-stack-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/30 flex flex-col gap-stack-sm hover:shadow-[0_8px_16px_rgba(0,0,0,0.06)] transition-all">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 bg-tertiary-container text-on-tertiary-container rounded-full flex items-center justify-center font-headline-sm border border-tertiary/10">
+                            AB+
+                        </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-on-background text-lg leading-tight">United Hospital</h3>
+<span class="font-label-sm text-on-surface-variant mt-0.5">By Friday, 4 PM</span>
+</div>
+</div>
+<div class="bg-surface-container-high text-on-surface-variant font-label-sm px-2.5 py-1 rounded-md">62% Match</div>
+</div>
+<div class="flex flex-col gap-2 flex-1 bg-surface-container-low/50 rounded-lg p-3 border border-surface-container">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">water_drop</span> 3 Units Needed</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-tertiary">location_on</span> 8.4 km away</span>
+</div>
+</div>
+<button class="mt-2 w-full bg-transparent border border-primary text-primary font-label-md py-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center justify-center gap-2">
+                    Review Details
+                </button>
+</article>
+<!-- Standard Request Card 3 -->
+<article class="col-span-1 md:col-span-4 bg-surface-container-lowest rounded-xl p-stack-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-outline-variant/30 flex flex-col gap-stack-sm hover:shadow-[0_8px_16px_rgba(0,0,0,0.06)] transition-all">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 bg-surface-variant text-on-surface rounded-full flex items-center justify-center font-headline-sm border border-outline-variant/50">
+                            O-
+                        </div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-on-background text-lg leading-tight">Evercare Hospital</h3>
+<span class="font-label-sm text-on-surface-variant mt-0.5">Next Week</span>
+</div>
+</div>
+<div class="bg-surface-container-high text-on-surface-variant font-label-sm px-2.5 py-1 rounded-md">91% Match</div>
+</div>
+<div class="flex flex-col gap-2 flex-1 bg-surface-container-low/50 rounded-lg p-3 border border-surface-container">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">water_drop</span> 1 Unit Needed</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-sm flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-tertiary">location_on</span> 12.0 km away</span>
+</div>
+</div>
+<button class="mt-2 w-full bg-transparent border border-primary text-primary font-label-md py-2.5 rounded-lg hover:bg-primary/5 transition-colors flex items-center justify-center gap-2">
+                    Review Details
+                </button>
+</article>
+</section>
+</main>
+<!-- BottomNavBar Component (Mobile Only) -->
+<nav class="md:hidden flex justify-around items-center h-20 px-2 pb-safe w-full bg-white dark:bg-slate-900 fixed bottom-0 w-full rounded-t-2xl z-50 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_12px_rgba(229,57,53,0.04)] font-['Plus_Jakarta_Sans'] text-[12px] font-medium text-red-600 dark:text-red-500">
+<!-- Home (Inactive) -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16 gap-1" href="#">
+<span class="material-symbols-outlined text-[24px]">home</span>
+<span>Home</span>
+</a>
+<!-- Requests (Active) -->
+<a class="flex flex-col items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-all duration-200 min-w-[72px] gap-1" href="#">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">bloodtype</span>
+<span>Requests</span>
+</a>
+<!-- History (Inactive) -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16 gap-1" href="#">
+<span class="material-symbols-outlined text-[24px]">history</span>
+<span>History</span>
+</a>
+<!-- Profile (Inactive) -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16 gap-1" href="#">
+<span class="material-symbols-outlined text-[24px]">person</span>
+<span>Profile</span>
+</a>
+</nav>
+</body></html>

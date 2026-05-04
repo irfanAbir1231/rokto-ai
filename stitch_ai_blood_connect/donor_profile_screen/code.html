@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Donor Profile Screen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#f2f0f0",
+                      "on-surface-variant": "#5b403d",
+                      "surface-container-high": "#e9e8e7",
+                      "on-tertiary-fixed": "#001f27",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed-dim": "#72d4ef",
+                      "surface-tint": "#bb171c",
+                      "primary-container": "#db322f",
+                      "on-error-container": "#93000a",
+                      "surface-bright": "#fbf9f9",
+                      "surface-variant": "#e3e2e2",
+                      "on-background": "#1b1c1c",
+                      "inverse-surface": "#303031",
+                      "on-surface": "#1b1c1c",
+                      "inverse-primary": "#ffb4ac",
+                      "secondary": "#5d5f5f",
+                      "on-secondary-container": "#616363",
+                      "on-primary-fixed-variant": "#93000d",
+                      "on-tertiary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#1a1c1c",
+                      "outline": "#906f6c",
+                      "surface-container-low": "#f5f3f3",
+                      "on-secondary": "#ffffff",
+                      "surface-dim": "#dbdad9",
+                      "secondary-fixed-dim": "#c6c6c7",
+                      "surface-container": "#efeded",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#fbf9f9",
+                      "on-tertiary-fixed-variant": "#004e5d",
+                      "secondary-container": "#dfe0e0",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-container": "#f9fdff",
+                      "tertiary": "#006578",
+                      "primary-fixed-dim": "#ffb4ac",
+                      "tertiary-fixed": "#afecff",
+                      "on-secondary-fixed-variant": "#454747",
+                      "outline-variant": "#e4beb9",
+                      "background": "#fbf9f9",
+                      "error": "#ba1a1a",
+                      "surface-container-highest": "#e3e2e2",
+                      "on-primary-container": "#fffbff",
+                      "on-primary-fixed": "#410002",
+                      "secondary-fixed": "#e2e2e2",
+                      "primary-fixed": "#ffdad6",
+                      "primary": "#b7131a",
+                      "tertiary-container": "#008097"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "20px",
+                      "stack-lg": "24px",
+                      "gutter": "16px",
+                      "unit": "4px",
+                      "stack-sm": "8px",
+                      "section-gap": "40px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Lexend"
+                      ],
+                      "body-md": [
+                              "Lexend"
+                      ],
+                      "headline-sm": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-xl": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Lexend"
+                      ],
+                      "body-sm": [
+                              "Lexend"
+                      ],
+                      "label-md": [
+                              "Lexend"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-xl": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-24 md:pb-0 font-body-md">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 shadow-sm flex justify-between items-center px-4 h-16 w-full">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500 font-['Plus_Jakarta_Sans'] font-semibold">
+            Rokto AI
+        </div>
+<div class="w-8 h-8 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Portrait of a young adult male with short dark hair, smiling warmly, wearing a casual grey shirt against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvSA8Jog3Iofa1KxWpwHRm9OLh5Cmy1X0wYXGmAVQcHp_31LS6QOt7swAI0zmZ57rHBR6ths1CGTQFptFxZmb7s-BrspGLLKFyCpx0Jn5kIXbSg9c1xZ7AUw5TeUEHeRfhsaGad6URJaHNLdHD84JEtxgPyoPeysrxf8JdjccHFb4bDHo_C2eBd0EcwkloaEDaX_RZv8A6y6P7EL6olUMuUykZbkmHorMqO6w1sZn3RtpKyghjNjF3C-6_abx4zwcFYa-P5gMa7CYC"/>
+</div>
+</header>
+<!-- Side Navigation (Desktop) -->
+<nav class="hidden md:flex fixed left-0 top-16 h-[calc(100vh-64px)] w-80 flex-col p-4 bg-white dark:bg-slate-900 rounded-r-2xl shadow-2xl divide-y divide-slate-100 dark:divide-slate-800 z-40">
+<div class="py-6 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary-container shrink-0">
+<img alt="Donor avatar" class="w-full h-full object-cover" data-alt="Portrait of a young adult male with short dark hair, smiling warmly, wearing a casual grey shirt against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCibINHZb1Lrptjs2una5JqtJqePanRe7dUk0_gcX7eSzCwMrLJ525LmcPkvq5bUssxVECeyRoFTPApxTA_yAHzx_E_Ipawe5mtA1_2WeK9YLPjkOm32VzF5L0IcI4uWrWEIcL7FIG7BcmjcyW08y-MJk9RujTMacf2JJKe6AsBE1DvokZSyzh0jocJja3Pcz7w6feFY6ynmaXZSMLsqZGA-4j8BDnhKsWcefwHALm9lX61rJW_8o7IGJzaIqDzAPl-oEOm4AxQM8wO"/>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Anisur Rahman</h3>
+<p class="font-body-sm text-body-sm text-secondary">O+ Positive | 5 Donations</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Dhaka, Bangladesh
+                </p>
+</div>
+</div>
+<div class="py-4 flex-1 space-y-2 font-['Plus_Jakarta_Sans'] text-sm">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+                Find Donors
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+                My Requests
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="emergency">emergency</span>
+                Emergency Centers
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+                AI Health Insights
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-bold transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings" data-weight="fill" style="font-variation-settings: 'FILL' 1;">settings</span>
+                Settings
+            </a>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="pt-20 px-container-padding md:ml-80 max-w-7xl mx-auto space-y-section-gap">
+<!-- Profile Header Bento -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Main ID Card -->
+<div class="md:col-span-2 bg-surface rounded-xl shadow-sm border border-surface-variant p-stack-lg relative overflow-hidden flex flex-col sm:flex-row items-center sm:items-start gap-stack-lg">
+<!-- Abstract BG Shape -->
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative group">
+<div class="w-32 h-32 rounded-full overflow-hidden border-4 border-surface shadow-md">
+<img alt="Anisur Rahman" class="w-full h-full object-cover" data-alt="Portrait of a young adult male with short dark hair, smiling warmly, wearing a casual grey shirt against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJxXqo4Fl4s-KhFOb_hQmxg3A3_VOXI1cBBCZ2XZ8mGaH-SEW4gEr2BRyGd9Y9KmPYmf6bQIVH3wgaeSb2r47ei7qbMJXV8NuU958FEQ6DcByUZU6qUXQaSD8WYjocmnfjFUk9LPDMMEjrWQLL8QaTdkgXNDr-u0Ulc45ON3NKqKBc9Kl0awJ8YlbPAazMS9AYRQrIJU9GGaErTsO9hieDGb8pY-Jxy7nELHmv_erir-eAuBdgoprKgGIdEIHGe5CztUzdIvV4QcRj"/>
+</div>
+<button class="absolute bottom-0 right-0 bg-primary text-on-primary w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<div class="flex-1 text-center sm:text-left z-10">
+<h1 class="font-headline-xl text-headline-xl text-on-surface mb-unit">Anisur Rahman</h1>
+<p class="font-body-lg text-body-lg text-secondary mb-stack-sm flex items-center justify-center sm:justify-start gap-2">
+<span class="material-symbols-outlined text-[20px]">location_on</span> Dhaka, Bangladesh
+                    </p>
+<div class="flex flex-wrap items-center justify-center sm:justify-start gap-stack-sm mt-stack-md">
+<div class="bg-error-container text-on-error-container px-4 py-2 rounded-lg flex items-center gap-2">
+<span class="font-headline-md text-headline-md">O+</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Positive</span>
+</div>
+<div class="bg-tertiary-container/10 text-tertiary px-4 py-2 rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined">workspace_premium</span>
+<span class="font-label-md text-label-md">Super Donor</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Reliability Score Card -->
+<div class="bg-surface rounded-xl shadow-sm border border-surface-variant p-stack-lg flex flex-col justify-center items-center text-center">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-sm">Reliability Score</h3>
+<div class="flex items-center gap-1 text-yellow-500 mb-unit">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined">star_half</span>
+</div>
+<p class="font-headline-md text-headline-md text-on-surface mb-unit">4.8 <span class="font-body-sm text-body-sm text-secondary">/ 5.0</span></p>
+<p class="font-body-sm text-body-sm text-secondary">Based on 5 successful donations</p>
+</div>
+</section>
+<!-- Status & Details Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Availability Toggle Card -->
+<div class="bg-surface rounded-xl shadow-sm border border-surface-variant p-stack-lg flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-stack-md">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-unit">Donation Status</h3>
+<p class="font-body-sm text-body-sm text-secondary">Let others know if you are ready to donate.</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[32px]">favorite</span>
+</div>
+</div>
+<div class="mt-stack-lg bg-surface-container-low rounded-lg p-stack-md flex items-center justify-between border border-surface-container">
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+<span class="font-label-md text-label-md text-on-surface">Available to Donate</span>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<!-- Last Donation Card (Editable) -->
+<div class="bg-surface rounded-xl shadow-sm border border-surface-variant p-stack-lg flex flex-col justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-unit">Last Donation Date</h3>
+<p class="font-body-sm text-body-sm text-secondary mb-stack-md">We use this to calculate your next eligible date.</p>
+</div>
+<div class="mt-stack-lg relative">
+<label class="absolute -top-2 left-3 bg-surface px-1 font-label-sm text-label-sm text-primary" for="last-donation">Date</label>
+<div class="flex items-center">
+<input class="w-full bg-transparent border border-outline rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="last-donation" type="date" value="2023-08-15"/>
+</div>
+<p class="font-label-sm text-label-sm text-secondary mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">info</span>
+                        You are eligible to donate again.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Actions -->
+<section class="flex flex-col sm:flex-row gap-stack-md justify-end pb-section-gap">
+<button class="px-6 py-3 rounded-lg border border-outline font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">help</span>
+                Support
+            </button>
+<button class="px-6 py-3 rounded-lg border border-error text-error font-label-md text-label-md hover:bg-error-container transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </button>
+</section>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full rounded-t-2xl z-50 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_12px_rgba(229,57,53,0.04)] flex justify-around items-center h-20 px-2 pb-safe font-['Plus_Jakarta_Sans'] text-[12px] font-medium">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="bloodtype">bloodtype</span>
+<span class="mt-1">Requests</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person" data-weight="fill" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="mt-1 font-bold">Profile</span>
+</a>
+</nav>
+</body></html>

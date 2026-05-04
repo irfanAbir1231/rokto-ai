@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "45485684234",
+    "project_id": "roktoai",
+    "storage_bucket": "roktoai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45485684234:android:ed96cb7a083c578c8051f3",
+        "android_client_info": {
+          "package_name": "com.example.blooddonation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbNcbDMeSb3nWssf0vWcUkwMrayyGbg88"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,38 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ],
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "roktoai",
+          "appId": "1:45485684234:android:ed96cb7a083c578c8051f3",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "roktoai",
+          "configurations": {
+            "android": "1:45485684234:android:ed96cb7a083c578c8051f3",
+            "ios": "1:45485684234:ios:ea55bb1fc42554db8051f3",
+            "macos": "1:45485684234:ios:ea55bb1fc42554db8051f3",
+            "web": "1:45485684234:web:b55d86839db972948051f3",
+            "windows": "1:45485684234:web:a5f6b8ef7f4df0468051f3"
+          }
+        }
+      }
+    }
+  }
+}

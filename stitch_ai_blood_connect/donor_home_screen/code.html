@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rokto AI - Donor Home</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts for Typography Hierarchy -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#f2f0f0",
+                        "on-surface-variant": "#5b403d",
+                        "surface-container-high": "#e9e8e7",
+                        "on-tertiary-fixed": "#001f27",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#72d4ef",
+                        "surface-tint": "#bb171c",
+                        "primary-container": "#db322f",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#fbf9f9",
+                        "surface-variant": "#e3e2e2",
+                        "on-background": "#1b1c1c",
+                        "inverse-surface": "#303031",
+                        "on-surface": "#1b1c1c",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary": "#5d5f5f",
+                        "on-secondary-container": "#616363",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "outline": "#906f6c",
+                        "surface-container-low": "#f5f3f3",
+                        "on-secondary": "#ffffff",
+                        "surface-dim": "#dbdad9",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "surface-container": "#efeded",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#fbf9f9",
+                        "on-tertiary-fixed-variant": "#004e5d",
+                        "secondary-container": "#dfe0e0",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-container": "#f9fdff",
+                        "tertiary": "#006578",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "tertiary-fixed": "#afecff",
+                        "on-secondary-fixed-variant": "#454747",
+                        "outline-variant": "#e4beb9",
+                        "background": "#fbf9f9",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#e3e2e2",
+                        "on-primary-container": "#fffbff",
+                        "on-primary-fixed": "#410002",
+                        "secondary-fixed": "#e2e2e2",
+                        "primary-fixed": "#ffdad6",
+                        "primary": "#b7131a",
+                        "tertiary-container": "#008097"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-padding": "20px",
+                        "stack-lg": "24px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "section-gap": "40px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Lexend"],
+                        "body-md": ["Lexend"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "headline-xl": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Lexend"],
+                        "body-sm": ["Lexend"],
+                        "label-md": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-xl": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Base styles for smooth rendering */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen">
+<!-- TopAppBar (Shared Component) -->
+<header class="fixed bg-white/80 dark:bg-slate-950/80 backdrop-blur-md full-width top-0 z-50 border-b border-slate-100 dark:border-slate-800 shadow-sm flex justify-between items-center px-4 h-16 w-full">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-['Plus_Jakarta_Sans'] font-semibold text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500">Rokto AI</h1>
+<div class="h-10 w-10 rounded-full overflow-hidden border border-surface-container-high bg-surface-container-highest flex-shrink-0 cursor-pointer">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Minimalist abstract portrait icon with red accents on a light background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1bRcysI0o6F35m7Gcc5wQ3uA9g2OaMLzOIaB0lirCSeqdXem8lZiOi-D3EnLl7o47kopgx4RZKQctXtT67uBjrTYZMVUL0grXbjloclXf_1yVpBOP6nX4zBQFT2bhQhngFDgT4fx-1nBC5-QBM2BfOI8O4kicy0ltgk_u9ffOIBRM8KqNjcWWKURnAYh3Ual1Qi7uQDNyFpDpQT-HjoiNgGzLDSpU1nzvlpBQEn9EECnZ-Yzd5zdkSS7CFhC8iC6slMWuhypDxOCC"/>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-[1200px] mx-auto pt-24 pb-32 md:pb-24 px-container-padding flex flex-col gap-section-gap">
+<!-- Header & Status Area -->
+<section class="flex flex-col gap-stack-lg">
+<div class="flex flex-col gap-unit">
+<p class="font-body-md text-body-md text-on-surface-variant">Welcome back,</p>
+<h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Anisur</h2>
+</div>
+<!-- Primary Availability Toggle Card -->
+<div class="bg-surface rounded-xl p-container-padding shadow-sm border border-surface-variant flex items-center justify-between">
+<div class="flex flex-col gap-unit">
+<span class="font-headline-sm text-headline-sm text-on-surface">Available to Donate</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">You can receive emergency alerts</span>
+</div>
+<!-- Custom Toggle Switch using tokens -->
+<button aria-pressed="true" class="w-14 h-8 bg-tertiary-container rounded-full relative flex items-center p-1 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-tertiary focus:ring-offset-2 focus:ring-offset-background cursor-pointer">
+<div class="w-6 h-6 bg-on-tertiary rounded-full shadow-sm transform translate-x-6 transition-transform duration-300"></div>
+</button>
+</div>
+</section>
+<!-- Bento Grid: Insights & Eligibility -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- AI Insight Card -->
+<div class="bg-inverse-surface rounded-xl p-container-padding shadow-sm flex flex-col gap-stack-md relative overflow-hidden group">
+<!-- Decorative background glow -->
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/20 blur-3xl rounded-full -translate-y-1/2 translate-x-1/4"></div>
+<div class="flex items-center gap-stack-sm text-inverse-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">AI Health Insight</span>
+</div>
+<div class="flex flex-col gap-unit relative z-10">
+<h3 class="font-headline-md text-headline-md text-inverse-on-surface">You are likely eligible today</h3>
+<p class="font-body-sm text-body-sm text-secondary-fixed-dim">Based on your recent health sync and donation history, your iron levels appear optimal.</p>
+</div>
+</div>
+<!-- Next Eligible Donation Card -->
+<div class="bg-surface rounded-xl p-container-padding shadow-sm border border-surface-variant flex flex-col justify-between gap-stack-md">
+<div class="flex items-center gap-stack-sm text-secondary">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Next Donation</span>
+</div>
+<div class="flex flex-col gap-unit">
+<span class="font-headline-xl text-headline-xl text-primary">Ready Now</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last donation was 4 months ago.</p>
+</div>
+</div>
+</section>
+<!-- Urgent Requests Section -->
+<section class="flex flex-col gap-stack-lg">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface">Urgent Requests Near You</h3>
+<button class="font-label-md text-label-md text-primary hover:text-on-primary-container transition-colors">View All</button>
+</div>
+<!-- Requests List -->
+<div class="flex flex-col gap-stack-sm">
+<!-- Request Item 1 -->
+<div class="bg-surface rounded-xl p-container-padding shadow-sm border border-surface-container flex flex-col sm:flex-row gap-stack-md sm:items-center justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center gap-gutter">
+<!-- Blood Type Badge -->
+<div class="w-14 h-14 rounded-lg bg-error-container text-on-error-container flex flex-col items-center justify-center flex-shrink-0">
+<span class="font-headline-md text-headline-md leading-none">O+</span>
+</div>
+<!-- Request Details -->
+<div class="flex flex-col gap-unit">
+<span class="font-headline-sm text-headline-sm text-on-surface">Dhaka Medical College</span>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">location_on</span> 2.5 km away</span>
+<span class="w-1 h-1 bg-surface-variant rounded-full hidden sm:block"></span>
+<span class="flex items-center gap-1 text-tertiary"><span class="material-symbols-outlined text-[16px]">check_circle</span> 98% Match</span>
+</div>
+</div>
+</div>
+<!-- Action -->
+<button class="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-on-primary-fixed-variant transition-colors w-full sm:w-auto text-center active:scale-[0.98]">
+                        Respond
+                    </button>
+</div>
+<!-- Request Item 2 -->
+<div class="bg-surface rounded-xl p-container-padding shadow-sm border border-surface-container flex flex-col sm:flex-row gap-stack-md sm:items-center justify-between hover:shadow-md transition-shadow">
+<div class="flex items-center gap-gutter">
+<!-- Blood Type Badge -->
+<div class="w-14 h-14 rounded-lg bg-surface-container-high text-on-surface flex flex-col items-center justify-center flex-shrink-0">
+<span class="font-headline-md text-headline-md leading-none">A+</span>
+</div>
+<!-- Request Details -->
+<div class="flex flex-col gap-unit">
+<span class="font-headline-sm text-headline-sm text-on-surface">Square Hospital</span>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">location_on</span> 4.1 km away</span>
+<span class="w-1 h-1 bg-surface-variant rounded-full hidden sm:block"></span>
+<span class="flex items-center gap-1 text-on-surface-variant"><span class="material-symbols-outlined text-[16px]">info</span> Cross-match needed</span>
+</div>
+</div>
+</div>
+<!-- Action -->
+<button class="border border-outline text-on-surface font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-surface-container-low transition-colors w-full sm:w-auto text-center active:scale-[0.98]">
+                        View Details
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Shared Component) - Visible only on mobile/tablet -->
+<nav class="md:hidden fixed bottom-0 w-full rounded-t-2xl z-50 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_12px_rgba(229,57,53,0.04)] flex justify-around items-center h-20 px-2 pb-safe">
+<!-- Active Tab: Home -->
+<a class="flex flex-col items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[12px] font-medium mt-1">Home</span>
+</a>
+<!-- Inactive Tab: Requests -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="bloodtype">bloodtype</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[12px] font-medium mt-1">Requests</span>
+</a>
+<!-- Inactive Tab: History -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[12px] font-medium mt-1">History</span>
+</a>
+<!-- Inactive Tab: Profile -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 px-4 py-1" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[12px] font-medium mt-1">Profile</span>
+</a>
+</nav>
+</body></html>

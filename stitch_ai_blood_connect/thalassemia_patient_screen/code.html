@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Thalassemia Patient Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#f2f0f0",
+                      "on-surface-variant": "#5b403d",
+                      "surface-container-high": "#e9e8e7",
+                      "on-tertiary-fixed": "#001f27",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed-dim": "#72d4ef",
+                      "surface-tint": "#bb171c",
+                      "primary-container": "#db322f",
+                      "on-error-container": "#93000a",
+                      "surface-bright": "#fbf9f9",
+                      "surface-variant": "#e3e2e2",
+                      "on-background": "#1b1c1c",
+                      "inverse-surface": "#303031",
+                      "on-surface": "#1b1c1c",
+                      "inverse-primary": "#ffb4ac",
+                      "secondary": "#5d5f5f",
+                      "on-secondary-container": "#616363",
+                      "on-primary-fixed-variant": "#93000d",
+                      "on-tertiary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#1a1c1c",
+                      "outline": "#906f6c",
+                      "surface-container-low": "#f5f3f3",
+                      "on-secondary": "#ffffff",
+                      "surface-dim": "#dbdad9",
+                      "secondary-fixed-dim": "#c6c6c7",
+                      "surface-container": "#efeded",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#fbf9f9",
+                      "on-tertiary-fixed-variant": "#004e5d",
+                      "secondary-container": "#dfe0e0",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-container": "#f9fdff",
+                      "tertiary": "#006578",
+                      "primary-fixed-dim": "#ffb4ac",
+                      "tertiary-fixed": "#afecff",
+                      "on-secondary-fixed-variant": "#454747",
+                      "outline-variant": "#e4beb9",
+                      "background": "#fbf9f9",
+                      "error": "#ba1a1a",
+                      "surface-container-highest": "#e3e2e2",
+                      "on-primary-container": "#fffbff",
+                      "on-primary-fixed": "#410002",
+                      "secondary-fixed": "#e2e2e2",
+                      "primary-fixed": "#ffdad6",
+                      "primary": "#b7131a",
+                      "tertiary-container": "#008097"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "20px",
+                      "stack-lg": "24px",
+                      "gutter": "16px",
+                      "unit": "4px",
+                      "stack-sm": "8px",
+                      "section-gap": "40px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Lexend"
+                      ],
+                      "body-md": [
+                              "Lexend"
+                      ],
+                      "headline-sm": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-xl": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Lexend"
+                      ],
+                      "body-sm": [
+                              "Lexend"
+                      ],
+                      "label-md": [
+                              "Lexend"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-xl": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+      </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen pb-24 md:pb-0">
+<!-- TopAppBar -->
+<header class="bg-white/80 dark:bg-slate-950/80 backdrop-blur-md font-['Plus_Jakarta_Sans'] font-semibold docked full-width top-0 z-50 border-b border-slate-100 dark:border-slate-800 shadow-sm flex justify-between items-center px-4 h-16 w-full fixed">
+<div class="flex items-center gap-4">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500">Rokto AI</span>
+</div>
+<!-- Desktop Nav -->
+<nav class="hidden md:flex gap-6">
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">home</span> Home
+             </a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">bloodtype</span> Requests
+             </a>
+<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform px-3 py-2 rounded-lg flex items-center gap-2" href="#">
+<span class="material-symbols-outlined">history</span> History
+             </a>
+<a class="text-red-600 dark:text-red-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform px-3 py-2 rounded-lg flex items-center gap-2 border-b-2 border-red-600" href="#">
+<span class="material-symbols-outlined">person</span> Profile
+             </a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform p-2 rounded-full flex items-center justify-center">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover" data-alt="professional headshot of a young woman smiling warmly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLY5r0FAOgd0jq0ZCYwwxy1z3n366fy3nCKAiIVyLECEpABgjJG_qPO5dubQQVqH083cc7H9s9y0qtwbPqzUaPhvjUUwbT3xcBKP6LXtYsR7v_Q70h14sr42KZ5rq6rzg1ryfOhVnKUnT-PCbjhQSPCdJ0kF_vXOVV-3y6EUFGkYin5jDFCLbeRlPguHHfTIoKxGFcBKL8KAwSBCjheMJ1B5aFOOv7xjfeq8EIiDV5zRE6Mhf1ZaUsvmt2SDxFjuI2vJ7Pw9GIl8Rc"/>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="pt-24 px-container-padding max-w-[1200px] mx-auto md:grid md:grid-cols-12 md:gap-gutter">
+<!-- Left Column: Patient Identity & Status -->
+<div class="md:col-span-4 flex flex-col gap-stack-lg mb-stack-lg md:mb-0">
+<!-- Patient Profile Card -->
+<section class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.08)] p-container-padding flex flex-col items-center text-center">
+<div class="relative mb-stack-sm">
+<img alt="Patient Avatar" class="w-32 h-32 rounded-full object-cover border-4 border-surface-container-low shadow-sm" data-alt="portrait of a young boy with a gentle smile looking directly at the camera, soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAb37pELwUtu6Rzgei8mN0VsG3C7aDWxCv5ftEUmVqpdPDdDyyxmcJwEDOoBcDSiImZIlVYx7_DYYmwZChIPg25FKRHkJc0klCLgOEbcVIHiMYTyyUBG-yccDIWvXCsvigepjBjRbYuaBpc_xk2Uto_jDu8pyyddyTN3eqF4liAZJHTfeoTXslf7YpUkgCpcniu-VO6el6cRf-RwqWCScFGxwOg28JMeiogWj54NVxaCZXAdztut7jIjzmi_s12ac4eLihtjYGHjAxC"/>
+<div class="absolute bottom-0 right-0 bg-primary text-on-primary font-headline-sm text-headline-sm w-10 h-10 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
+                        O+
+                    </div>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mb-unit">Aarav Khan</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-stack-md flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[18px]">water_drop</span>
+                    Thalassemia Major
+                </p>
+<div class="w-full flex gap-2 mb-stack-md">
+<div class="flex-1 bg-surface-container rounded-lg p-2">
+<p class="font-label-sm text-label-sm text-secondary mb-1">Age</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">9</p>
+</div>
+<div class="flex-1 bg-surface-container rounded-lg p-2">
+<p class="font-label-sm text-label-sm text-secondary mb-1">Weight</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">26 kg</p>
+</div>
+</div>
+<div class="w-full flex items-center justify-center gap-2 bg-primary-container text-on-primary-container py-2 px-4 rounded-full font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                    Needs blood every 14 days
+                </div>
+</section>
+<!-- Upcoming Transfusion Alert -->
+<section class="bg-error-container rounded-xl shadow-[0_4px_12px_rgba(229,57,53,0.04)] p-container-padding">
+<div class="flex items-start gap-3">
+<div class="bg-primary text-on-primary p-2 rounded-full flex items-center justify-center mt-1">
+<span class="material-symbols-outlined">schedule</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-error-container mb-1">Next Transfusion</h3>
+<p class="font-body-lg text-body-lg text-on-error-container font-medium mb-unit">Oct 24, 2023</p>
+<p class="font-body-sm text-body-sm text-on-error-container/80 mb-stack-md">Dhaka Medical College Hospital</p>
+<div class="bg-white/50 rounded-lg p-3">
+<p class="font-label-sm text-label-sm text-on-error-container uppercase tracking-wider mb-2">Scheduled Donor</p>
+<div class="flex items-center gap-3">
+<img alt="Donor Avatar" class="w-10 h-10 rounded-full object-cover" data-alt="headshot of a smiling young man in a blue shirt" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYBGsuaJ4uq6GznlqKljyIU58qe5po6WOhPMvV1cbUz8kcpd1XSHgk2HpACCTlYMgGLVkzsdQtM8azDMjYuJ7b-Cw7XO8upn7dscpBl_BwvC6_DwJvc9BYBMwYmvcW2JOCqlql328tmmLJKgXNhmRjMeDYcq_xAc2aa2EkgWpqWcVEVczLSsNQSUaZdUJROtw1rjo4hGhMZftQK4HFa_InJxiQSK3_N_wmPDyXaek42vPREj6pIL-GB3NjgKVZflKLOPDaCAmfLuZ0"/>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">Rafiq Islam</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span> Confirmed
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Medical Details & Donor Pool -->
+<div class="md:col-span-8 flex flex-col gap-stack-lg">
+<!-- Health Vitals Grid -->
+<section class="grid grid-cols-2 md:grid-cols-4 gap-gutter">
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-4 flex flex-col items-center text-center justify-center h-full">
+<span class="material-symbols-outlined text-tertiary mb-2 text-3xl">favorite</span>
+<p class="font-label-sm text-label-sm text-secondary mb-1">Current Hb</p>
+<p class="font-headline-md text-headline-md text-on-surface">7.2<span class="font-body-sm text-body-sm text-secondary ml-1">g/dL</span></p>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-4 flex flex-col items-center text-center justify-center h-full">
+<span class="material-symbols-outlined text-tertiary mb-2 text-3xl">vaccines</span>
+<p class="font-label-sm text-label-sm text-secondary mb-1">Ferritin</p>
+<p class="font-headline-md text-headline-md text-on-surface">1250<span class="font-body-sm text-body-sm text-secondary ml-1">ng/mL</span></p>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-4 flex flex-col items-center text-center justify-center h-full">
+<span class="material-symbols-outlined text-tertiary mb-2 text-3xl">bloodtype</span>
+<p class="font-label-sm text-label-sm text-secondary mb-1">Volume Req</p>
+<p class="font-headline-md text-headline-md text-on-surface">1<span class="font-body-sm text-body-sm text-secondary ml-1">Bag</span></p>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-4 flex flex-col items-center text-center justify-center h-full">
+<span class="material-symbols-outlined text-tertiary mb-2 text-3xl">medication</span>
+<p class="font-label-sm text-label-sm text-secondary mb-1">Chelation</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">Active</p>
+</div>
+</section>
+<!-- Assigned Donor Pool -->
+<section class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.08)] p-container-padding">
+<div class="flex justify-between items-center mb-stack-md border-b border-surface-variant pb-stack-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">diversity_1</span>
+                        Assigned Donor Pool
+                    </h2>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm px-3 py-1 rounded-full">4 Active Donors</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-stack-md">A dedicated pool of verified donors rotating to meet the 14-day cycle requirement.</p>
+<div class="space-y-3">
+<!-- Donor 1 (Active) -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container border border-surface-variant">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img alt="Donor Avatar" class="w-12 h-12 rounded-full object-cover" data-alt="professional headshot of a middle-aged man" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9mP5P2lOg5AQoZaDto3Evun167D_lTNkpwPOXW4cUAqL22FYZIeG7Z_4wGBCd8sN_OFP6XcU-IeBKioscmrFBkyPklydRaG9e0QaK6wZWGfHBLV1e1L9py8gM2C3lFPPk86esA4QzQLtmZvsRJ3J56RC7a4_0996N41w4SX_k3vwm6LaA2RdJjKnI9mhwMZe81Sc7uUPod3Ze-HtRrMLkSFIB9Ta6gigteJKN7UX4mSFnB2fF1hcST6whj6f42XUwxCu9LQ4hgPjz"/>
+<div class="absolute -bottom-1 -right-1 bg-green-500 w-4 h-4 rounded-full border-2 border-white"></div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-semibold">Tariq Rahman</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last Donated: Sep 10</p>
+</div>
+</div>
+<div class="text-right">
+<span class="bg-primary-container text-on-primary-container font-label-sm text-label-sm px-2 py-1 rounded">Next Up</span>
+</div>
+</div>
+<!-- Donor 2 -->
+<div class="flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img alt="Donor Avatar" class="w-12 h-12 rounded-full object-cover grayscale-[50%]" data-alt="headshot of a smiling young woman" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4VHd7GBgBdkRb_n6rkBUaRGX1eeJObWox9jNtXL7tvyl0aXCzUHNuqYdK3O461gD8I_N5e4VWQJ6DcKs2nK8DDhirb0GH5agZ3ZZZD-eiwoy9bl2lAnzoBm6JgfmcFR3ZEehs5v6LNPtSwPwo5QGzFvvopVI2HVdNuS7xrp0s18JNXeTyVHmYayOx_p7lNEajsPaXb9T7RoyyNrFJMWP3w2Al92xEbziryp2B792qMeaHDzVvxDgVNz6HpFH-DZiRDazRWWrePwvg"/>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-semibold">Nusrat Jahan</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last Donated: Aug 28</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-secondary font-label-sm text-label-sm px-2 py-1">Resting (12 days left)</span>
+</div>
+</div>
+<!-- Donor 3 -->
+<div class="flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img alt="Donor Avatar" class="w-12 h-12 rounded-full object-cover grayscale-[50%]" data-alt="headshot of a man with glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNW16Rp-hKuI8KJGJFR6gCDBIqHglhs5Iap23CLj93IziQi7WwTuccTPgwEnXV4U70L55PCYZWrClLIsSfv5ICzxXWIP8ZzthYIUQhr3xeGWpGpXSU5cjl6H7D02IhvAJsFpX1hHmEuO3binsiInhssnpi4ELEkql7PqoOL2lneT0qLGTL0fsB9UJF7W1BqP0ptytqlxjZ82M1gCVeAMIowulDH36Dfbzz-MBAFd6s4Ft-XWizWumhGvCdf530YnlK0blR9tecI3dI"/>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-semibold">Kamal Hossain</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last Donated: Aug 14</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-secondary font-label-sm text-label-sm px-2 py-1">Resting (26 days left)</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-stack-md py-3 border-2 border-outline-variant text-primary rounded-lg font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">add</span> Request New Pool Member
+                </button>
+</section>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden bg-white dark:bg-slate-900 font-['Plus_Jakarta_Sans'] text-[12px] font-medium fixed bottom-0 w-full rounded-t-2xl z-50 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_12px_rgba(229,57,53,0.04)] flex justify-around items-center h-20 px-2 pb-safe w-full">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">home</span>
+            Home
+         </a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">bloodtype</span>
+            Requests
+         </a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">history</span>
+            History
+         </a>
+<a class="flex flex-col items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">person</span>
+            Profile
+         </a>
+</nav>
+</body></html>

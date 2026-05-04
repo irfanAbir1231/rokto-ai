@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Blood Request Form - Rokto AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#f2f0f0",
+                      "on-surface-variant": "#5b403d",
+                      "surface-container-high": "#e9e8e7",
+                      "on-tertiary-fixed": "#001f27",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed-dim": "#72d4ef",
+                      "surface-tint": "#bb171c",
+                      "primary-container": "#db322f",
+                      "on-error-container": "#93000a",
+                      "surface-bright": "#fbf9f9",
+                      "surface-variant": "#e3e2e2",
+                      "on-background": "#1b1c1c",
+                      "inverse-surface": "#303031",
+                      "on-surface": "#1b1c1c",
+                      "inverse-primary": "#ffb4ac",
+                      "secondary": "#5d5f5f",
+                      "on-secondary-container": "#616363",
+                      "on-primary-fixed-variant": "#93000d",
+                      "on-tertiary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#1a1c1c",
+                      "outline": "#906f6c",
+                      "surface-container-low": "#f5f3f3",
+                      "on-secondary": "#ffffff",
+                      "surface-dim": "#dbdad9",
+                      "secondary-fixed-dim": "#c6c6c7",
+                      "surface-container": "#efeded",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#fbf9f9",
+                      "on-tertiary-fixed-variant": "#004e5d",
+                      "secondary-container": "#dfe0e0",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-container": "#f9fdff",
+                      "tertiary": "#006578",
+                      "primary-fixed-dim": "#ffb4ac",
+                      "tertiary-fixed": "#afecff",
+                      "on-secondary-fixed-variant": "#454747",
+                      "outline-variant": "#e4beb9",
+                      "background": "#fbf9f9",
+                      "error": "#ba1a1a",
+                      "surface-container-highest": "#e3e2e2",
+                      "on-primary-container": "#fffbff",
+                      "on-primary-fixed": "#410002",
+                      "secondary-fixed": "#e2e2e2",
+                      "primary-fixed": "#ffdad6",
+                      "primary": "#b7131a",
+                      "tertiary-container": "#008097"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "20px",
+                      "stack-lg": "24px",
+                      "gutter": "16px",
+                      "unit": "4px",
+                      "stack-sm": "8px",
+                      "section-gap": "40px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Lexend"
+                      ],
+                      "body-md": [
+                              "Lexend"
+                      ],
+                      "headline-sm": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-xl": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Lexend"
+                      ],
+                      "body-sm": [
+                              "Lexend"
+                      ],
+                      "label-md": [
+                              "Lexend"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-xl": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-safe">
+<!-- TopAppBar -->
+<header class="bg-white/80 dark:bg-slate-950/80 backdrop-blur-md font-['Plus_Jakarta_Sans'] font-semibold docked full-width top-0 z-50 border-b border-slate-100 dark:border-slate-800 shadow-sm flex justify-between items-center px-4 h-16 w-full fixed">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform p-2 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500">
+            Rokto AI
+        </div>
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 active:scale-95 transition-transform p-2 rounded-full flex items-center justify-center">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzRWEvRB-yYMsO0TUAjExBAlMZk8123E2WqC2lL1uxYm3Xw82Mn0GOjnb7IjnBbX20ihHhXknGYgXDrBnJ9kL3Gy_ERp0MB-oK6NPectKiJaXjoaEwcgJmgYp8QLZe_8TJFJhQEFcPlbjaNP2QVT2oZH_nV-KxLjsmgyK6xf0-GEIhQvgDdmYlgp_xodH38FHxneT_1U31haMd9fvmVHRTkadASNjYvMox8bk93BFgLwsPHd73ldc3qno9NdjHTxLdY07__AfvOyBN"/>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 px-container-padding pb-section-gap max-w-[800px] mx-auto">
+<!-- Header Section -->
+<div class="mb-stack-lg">
+<h1 class="font-headline-xl text-headline-xl text-on-surface mb-stack-sm">Request Blood</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Fill out the details below to broadcast a blood request to nearby donors.</p>
+</div>
+<!-- Form Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_4px_12px_rgba(229,57,53,0.04)] p-container-padding">
+<form class="space-y-stack-lg">
+<!-- Patient Details Section -->
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-primary" data-icon="person">person</span>
+                        Patient Details
+                    </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Patient Name -->
+<div class="flex flex-col gap-unit">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="patient_name">Patient Name</label>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="patient_name" placeholder="Enter patient's full name" type="text"/>
+</div>
+<!-- Contact Number -->
+<div class="flex flex-col gap-unit">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="contact_number">Contact Number</label>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="contact_number" placeholder="Enter contact number" type="tel"/>
+</div>
+</div>
+</div>
+<!-- Blood Requirements Section -->
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-primary" data-icon="bloodtype">bloodtype</span>
+                        Blood Requirements
+                    </h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Blood Group -->
+<div class="flex flex-col gap-unit md:col-span-1">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="blood_group">Blood Group</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors pr-10 cursor-pointer" id="blood_group">
+<option disabled="" selected="" value="">Select</option>
+<option value="A+">A+</option>
+<option value="A-">A-</option>
+<option value="B+">B+</option>
+<option value="B-">B-</option>
+<option value="AB+">AB+</option>
+<option value="AB-">AB-</option>
+<option value="O+">O+</option>
+<option value="O-">O-</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+<!-- Units Required -->
+<div class="flex flex-col gap-unit md:col-span-1">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="units">Units (Bags)</label>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="units" max="10" min="1" placeholder="e.g., 2" type="number"/>
+</div>
+<!-- Urgency -->
+<div class="flex flex-col gap-unit md:col-span-1">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="urgency">Urgency</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors pr-10 cursor-pointer" id="urgency">
+<option disabled="" selected="" value="">Select urgency</option>
+<option class="text-error" value="critical">Critical (Next 6 hours)</option>
+<option value="high">High (Next 24 hours)</option>
+<option value="normal">Normal (Within 48 hours)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Location Details Section -->
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-primary" data-icon="local_hospital">local_hospital</span>
+                        Location Details
+                    </h2>
+<div class="grid grid-cols-1 gap-gutter">
+<!-- Hospital Name -->
+<div class="flex flex-col gap-unit">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="hospital_name">Hospital/Clinic Name</label>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="hospital_name" placeholder="Enter hospital name" type="text"/>
+</div>
+<!-- Location Auto-detect -->
+<div class="flex flex-col gap-unit">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="location">Hospital Location</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant" data-icon="location_on">location_on</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-12 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" id="location" placeholder="Search location or use auto-detect" type="text" value="Dhaka Medical College Hospital"/>
+<button class="absolute right-2 p-1 text-primary hover:bg-primary-container/10 rounded-md transition-colors" title="Detect Location" type="button">
+<span class="material-symbols-outlined" data-icon="my_location">my_location</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 ml-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container" data-icon="check_circle">check_circle</span>
+                                Location verified
+                            </p>
+</div>
+</div>
+</div>
+<!-- Additional Notes -->
+<div>
+<div class="flex flex-col gap-unit">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="notes">Additional Notes (Optional)</label>
+<textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none" id="notes" placeholder="Any specific requirements or instructions for donors..." rows="3"></textarea>
+</div>
+</div>
+<!-- Submit Action -->
+<div class="pt-stack-md mt-stack-md">
+<button class="w-full bg-primary text-on-primary font-headline-sm text-headline-sm py-4 rounded-lg shadow-md hover:bg-surface-tint active:scale-[0.98] transition-all duration-200 flex justify-center items-center gap-2" type="submit">
+                        Submit Request
+                        <span class="material-symbols-outlined" data-icon="send">send</span>
+</button>
+<p class="font-body-sm text-body-sm text-center text-on-surface-variant mt-4">
+                        By submitting, your request will be broadcasted to eligible donors nearby.
+                    </p>
+</div>
+</form>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-white dark:bg-slate-900 font-['Plus_Jakarta_Sans'] text-[12px] font-medium fixed bottom-0 w-full rounded-t-2xl z-50 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_12px_rgba(229,57,53,0.04)] flex justify-around items-center h-20 px-2 pb-safe md:hidden">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span>Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="bloodtype" style="font-variation-settings: 'FILL' 1;">bloodtype</span>
+<span>Requests</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="history">history</span>
+<span>History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="person">person</span>
+<span>Profile</span>
+</a>
+</nav>
+</body></html>

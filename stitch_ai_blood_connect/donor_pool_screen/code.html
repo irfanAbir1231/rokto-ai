@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rokto AI - Donor Pool</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Lexend:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#f2f0f0",
+                      "on-surface-variant": "#5b403d",
+                      "surface-container-high": "#e9e8e7",
+                      "on-tertiary-fixed": "#001f27",
+                      "on-primary": "#ffffff",
+                      "tertiary-fixed-dim": "#72d4ef",
+                      "surface-tint": "#bb171c",
+                      "primary-container": "#db322f",
+                      "on-error-container": "#93000a",
+                      "surface-bright": "#fbf9f9",
+                      "surface-variant": "#e3e2e2",
+                      "on-background": "#1b1c1c",
+                      "inverse-surface": "#303031",
+                      "on-surface": "#1b1c1c",
+                      "inverse-primary": "#ffb4ac",
+                      "secondary": "#5d5f5f",
+                      "on-secondary-container": "#616363",
+                      "on-primary-fixed-variant": "#93000d",
+                      "on-tertiary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#1a1c1c",
+                      "outline": "#906f6c",
+                      "surface-container-low": "#f5f3f3",
+                      "on-secondary": "#ffffff",
+                      "surface-dim": "#dbdad9",
+                      "secondary-fixed-dim": "#c6c6c7",
+                      "surface-container": "#efeded",
+                      "surface-container-lowest": "#ffffff",
+                      "surface": "#fbf9f9",
+                      "on-tertiary-fixed-variant": "#004e5d",
+                      "secondary-container": "#dfe0e0",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-container": "#f9fdff",
+                      "tertiary": "#006578",
+                      "primary-fixed-dim": "#ffb4ac",
+                      "tertiary-fixed": "#afecff",
+                      "on-secondary-fixed-variant": "#454747",
+                      "outline-variant": "#e4beb9",
+                      "background": "#fbf9f9",
+                      "error": "#ba1a1a",
+                      "surface-container-highest": "#e3e2e2",
+                      "on-primary-container": "#fffbff",
+                      "on-primary-fixed": "#410002",
+                      "secondary-fixed": "#e2e2e2",
+                      "primary-fixed": "#ffdad6",
+                      "primary": "#b7131a",
+                      "tertiary-container": "#008097",
+                      "accent-green": "#2E7D32"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "20px",
+                      "stack-lg": "24px",
+                      "gutter": "16px",
+                      "unit": "4px",
+                      "stack-sm": "8px",
+                      "section-gap": "40px",
+                      "stack-md": "16px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Lexend"
+                      ],
+                      "body-md": [
+                              "Lexend"
+                      ],
+                      "headline-sm": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-xl": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Lexend"
+                      ],
+                      "body-sm": [
+                              "Lexend"
+                      ],
+                      "label-md": [
+                              "Lexend"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-xl": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+            },
+          }
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+        }
+      </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen pb-24 md:pb-0 md:pl-80 flex">
+<!-- NavigationDrawer (Desktop) -->
+<nav class="hidden md:flex fixed left-0 top-0 bg-white dark:bg-slate-900 text-red-600 dark:text-red-500 font-['Plus_Jakarta_Sans'] text-sm rounded-r-2xl h-full divide-y divide-slate-100 dark:divide-slate-800 shadow-2xl w-80 flex-col p-4 z-40">
+<div class="flex items-center gap-4 mb-8 pt-4 px-2">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container shrink-0">
+<img alt="Donor avatar" class="w-full h-full object-cover" data-alt="Portrait of a young south asian man smiling gently with warm lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD63upGDhVHFho_6BKCHPTM6_sb-h8gJC7zlSbL1Ii80RelTwaHo-zlBOUvLt21gQLjpH2Tqfh461ZNcuFGct8IhJBpGUfC6W0gdTgVwE7qt37Z-D4xf4CsWbM5Oo5i7MermBi_A3T1cFhByLaVK_UySN6qPoi4WGnQIfCFuY8PF3YdfdSD78g6uofbxwWReQVOPkGIjFWj7k8QErVNgBDW43g2jQwR8QZudhV0cGd5wUz3TgkiEmFX_ixG-1S7KbojmgBABfw7MTsL"/>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Anisur Rahman</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">O+ Positive | 5 Donations</p>
+<p class="font-label-sm text-label-sm text-secondary mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Dhaka, Bangladesh
+                </p>
+</div>
+</div>
+<div class="flex-1 py-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">search</span>
+<span>Find Donors</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">campaign</span>
+<span>My Requests</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">emergency</span>
+<span>Emergency Centers</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span>AI Health Insights</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</nav>
+<div class="flex-1 flex flex-col w-full max-w-[1200px] mx-auto">
+<!-- TopAppBar -->
+<header class="bg-white/80 dark:bg-slate-950/80 backdrop-blur-md font-['Plus_Jakarta_Sans'] font-semibold docked full-width top-0 z-50 border-b border-slate-100 dark:border-slate-800 shadow-sm flex justify-between items-center px-4 h-16 w-full sticky top-0 md:hidden">
+<div class="flex items-center gap-3 text-red-600 dark:text-red-500 active:scale-95 transition-transform">
+<span class="material-symbols-outlined cursor-pointer">menu</span>
+<span class="text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500">Rokto AI</span>
+</div>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Portrait of a young south asian man smiling gently with warm lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkiYk38sR3fPBMpP4zXyvPxD7rUNaElqdRt5f3fdlQJhgE5M_gYLGfMqfvToNmhBABjFJbGE07_iCifm6v9Sf0Sg9uX50o9N6YogGIobQRXeGXIwdDZfoLxtBtkBolz_wExjDya5KKca9xbi84GnR1ikhX018neBNLbv3CDyM5KRursbyBXBnwlBKAB6Avetbuvmtvq_zchKN8mBooqxrX96Pw_ILlG4-0u5463PIII8jgi4B0P9VEUsW9G4uLZ3waRROkcJhlW0qX"/>
+</div>
+</header>
+<main class="flex-1 p-container-padding pb-32">
+<!-- Header Section -->
+<div class="mb-section-gap pt-4 md:pt-8">
+<h1 class="font-headline-xl text-headline-xl text-on-surface mb-2">Thalassemia Donor Pool</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">Manage your dedicated regular donors. Monitor availability and upcoming schedules to ensure continuous support.</p>
+</div>
+<!-- Filters & Search -->
+<div class="flex flex-col md:flex-row gap-gutter mb-section-gap">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container-low border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Search by name, location, or blood group..." type="text"/>
+</div>
+<div class="flex gap-unit overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
+<button class="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md whitespace-nowrap shadow-sm">All Donors</button>
+<button class="px-4 py-2 bg-surface-container text-on-surface rounded-lg font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Available Now</button>
+<button class="px-4 py-2 bg-surface-container text-on-surface rounded-lg font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">O- Negative Only</button>
+</div>
+</div>
+<!-- Bento Grid Layout for Donors -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Donor Card 1: Available -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-container-padding flex flex-col relative overflow-hidden border border-surface-variant">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10"></div>
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container shrink-0 border-2 border-white shadow-sm">
+<img alt="Donor avatar" class="w-full h-full object-cover" data-alt="Portrait of a young south asian woman with a warm approachable expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZs3EJSmQoTWSsSGmIJCcjGEED37el83VJh0JJ7VPH4lTo9B2K_0aVPxeiwaPL0a4jXty_q-1mYNwAiiE9uR8GRnDPoQBjd1tUGVMTwvKIMQFgCMpYVj_nZ5KuuIqcQnKtBs6Th9P4JiFUJdRFcB7Y2PVVGAsmezmlbrzTLhLlS9vryqONRIdjTBDqQeZGGZqauhe2oAfWVLUcuAbX46q8H0pALM9iJirf3DVQSBJ-OyCBYXiXxkzatk1zQUzH_Nm95kG70yF8wG19"/>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Nusrat Jahan</h3>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">location_on</span> Mirpur, Dhaka
+                                </p>
+</div>
+</div>
+<div class="bg-primary/10 text-primary font-headline-md text-headline-md px-3 py-1 rounded-lg">
+                            O-
+                        </div>
+</div>
+<div class="mb-stack-md flex-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] font-label-sm text-label-sm mb-3">
+<span class="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                            Available to Donate
+                        </div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+<span>Last donated: 120 days ago</span>
+</div>
+</div>
+<div class="pt-stack-sm border-t border-surface-variant flex gap-unit">
+<button class="flex-1 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">send</span> Request
+                        </button>
+<button class="w-12 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md py-2.5 rounded-lg transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</button>
+</div>
+</div>
+<!-- Donor Card 2: Upcoming -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-container-padding flex flex-col relative overflow-hidden border border-surface-variant">
+<div class="absolute top-0 right-0 w-24 h-24 bg-surface-variant/30 rounded-bl-full -z-10"></div>
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container shrink-0 border-2 border-white shadow-sm">
+<img alt="Donor avatar" class="w-full h-full object-cover" data-alt="Portrait of a middle aged south asian man with glasses looking reliable" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfr6V5Bn_1CGByaWb5GiOnRQ1khiw6csa9TEPGem_VcZncEJNOzPo8ViO9JywddDAIHv57STXSkb6OZ-mm_-WFwyShto_YZfTbyBh4e8XQQGo8ELLrDY6V8fyLqN2usf9UAjPoWMCsSaoNiHqiM5WTxk28Xn6WCYCkFaE2FdAwKV5ywqlwO71MR_QKI8AAKt-eGziSakd5NGTTbA2y2Gdxy9wbo6jtpYneCBJ2DPrHlpTpKu0NAm2vQZV8YZfjc9hNdZP6VCPXc1-P"/>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Kamrul Islam</h3>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">location_on</span> Dhanmondi, Dhaka
+                                </p>
+</div>
+</div>
+<div class="bg-primary/10 text-primary font-headline-md text-headline-md px-3 py-1 rounded-lg">
+                            O-
+                        </div>
+</div>
+<div class="mb-stack-md flex-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm mb-3">
+<span class="material-symbols-outlined text-[14px]">hourglass_empty</span>
+                            Resting Period
+                        </div>
+<div class="bg-surface-container p-3 rounded-lg mt-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">Next Eligible Date</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">15 Nov 2023</p>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-variant h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 70%"></div>
+</div>
+</div>
+</div>
+<div class="pt-stack-sm border-t border-surface-variant">
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">event_note</span> Schedule Reminder
+                        </button>
+</div>
+</div>
+<!-- Donor Card 3: Available -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-container-padding flex flex-col relative overflow-hidden border border-surface-variant">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10"></div>
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container shrink-0 border-2 border-white shadow-sm">
+<img alt="Donor avatar" class="w-full h-full object-cover" data-alt="Portrait of a young south asian woman with natural lighting and soft expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxrbMifgHRl5TyUBSbLgLW_nvCGPQbVtQAId5rHaFKh6Gt2jJcdUOFILC7FVnNS5kCcByTk_NKBS9wgQ5jYFvaOScKVQ-7DA2GlQvbj_GP9jSoNRMcPQAa0JMV8sQsjsuTjmTQkMK-sedrnh2w8iZd0jwebDpRRBojwvNJ88XyiaBT-lONXJ4gq4QPWRSamftMoSubf6FR1qhc7voT1lU-vlkA_BKahqoBJQtCcE_QAAiA26rkS4DX9bjBMzMoxo0n3zLow3kDDPP_"/>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Farhana Akter</h3>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">location_on</span> Uttara, Dhaka
+                                </p>
+</div>
+</div>
+<div class="bg-primary/10 text-primary font-headline-md text-headline-md px-3 py-1 rounded-lg">
+                            A-
+                        </div>
+</div>
+<div class="mb-stack-md flex-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2E7D32]/10 text-[#2E7D32] font-label-sm text-label-sm mb-3">
+<span class="w-2 h-2 rounded-full bg-[#2E7D32]"></span>
+                            Available to Donate
+                        </div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+<span>Last donated: 150 days ago</span>
+</div>
+</div>
+<div class="pt-stack-sm border-t border-surface-variant flex gap-unit">
+<button class="flex-1 border border-primary text-primary hover:bg-primary/5 font-label-md text-label-md py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">send</span> Request
+                        </button>
+<button class="w-12 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md py-2.5 rounded-lg transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">call</span>
+</button>
+</div>
+</div>
+<!-- Donor Card 4: Upcoming -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-shadow p-container-padding flex flex-col relative overflow-hidden border border-surface-variant">
+<div class="absolute top-0 right-0 w-24 h-24 bg-surface-variant/30 rounded-bl-full -z-10"></div>
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container shrink-0 border-2 border-white shadow-sm flex items-center justify-center bg-tertiary text-on-tertiary font-headline-md">
+                                SA
+                            </div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Syed Ahmed</h3>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">location_on</span> Banani, Dhaka
+                                </p>
+</div>
+</div>
+<div class="bg-primary/10 text-primary font-headline-md text-headline-md px-3 py-1 rounded-lg">
+                            O-
+                        </div>
+</div>
+<div class="mb-stack-md flex-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm mb-3">
+<span class="material-symbols-outlined text-[14px]">hourglass_empty</span>
+                            Resting Period
+                        </div>
+<div class="bg-surface-container p-3 rounded-lg mt-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">Next Eligible Date</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">22 Oct 2023</p>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-variant h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 90%"></div>
+</div>
+</div>
+</div>
+<div class="pt-stack-sm border-t border-surface-variant">
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">event_note</span> Schedule Reminder
+                        </button>
+</div>
+</div>
+</div>
+<!-- Information Callout -->
+<div class="mt-section-gap bg-secondary-container/30 border border-secondary-container rounded-xl p-container-padding flex gap-4 items-start">
+<span class="material-symbols-outlined text-tertiary mt-1">info</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">Managing Thalassemia Donors</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Regular transfusions require a dedicated pool of donors. We recommend maintaining a pool of at least 15-20 regular donors to ensure continuous availability. Remind donors to update their status if their health conditions change.</p>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden bg-white dark:bg-slate-900 text-red-600 dark:text-red-500 font-['Plus_Jakarta_Sans'] text-[12px] font-medium fixed bottom-0 w-full rounded-t-2xl z-50 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_12px_rgba(229,57,53,0.04)] flex justify-around items-center h-20 px-2 pb-safe w-full">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16" href="#">
+<span class="material-symbols-outlined mb-1">home</span>
+<span>Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16" href="#">
+<span class="material-symbols-outlined mb-1">bloodtype</span>
+<span>Requests</span>
+</a>
+<a class="flex flex-col items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 rounded-2xl px-4 py-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">history</span>
+<span>History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-300 active:scale-90 transition-all duration-200 w-16" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+<span>Profile</span>
+</a>
+</nav>
+</body></html>

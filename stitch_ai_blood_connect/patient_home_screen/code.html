@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LifeLink - Patient Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#afecff",
+                        "surface-tint": "#bb171c",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed": "#ffdad6",
+                        "surface-container-highest": "#e3e2e2",
+                        "secondary-container": "#dfe0e0",
+                        "outline": "#906f6c",
+                        "surface-container-low": "#f5f3f3",
+                        "primary": "#b7131a",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-high": "#e9e8e7",
+                        "inverse-on-surface": "#f2f0f0",
+                        "surface-dim": "#dbdad9",
+                        "on-primary": "#ffffff",
+                        "secondary": "#5d5f5f",
+                        "surface-container": "#efeded",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "background": "#fbf9f9",
+                        "tertiary-container": "#008097",
+                        "error": "#ba1a1a",
+                        "tertiary": "#006578",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-secondary-container": "#616363",
+                        "on-tertiary-fixed": "#001f27",
+                        "tertiary-fixed-dim": "#72d4ef",
+                        "on-primary-fixed-variant": "#93000d",
+                        "surface-variant": "#e3e2e2",
+                        "on-tertiary-fixed-variant": "#004e5d",
+                        "on-error": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#410002",
+                        "surface": "#fbf9f9",
+                        "on-primary-container": "#fffbff",
+                        "on-secondary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#e4beb9",
+                        "on-surface-variant": "#5b403d",
+                        "inverse-primary": "#ffb4ac",
+                        "inverse-surface": "#303031",
+                        "on-surface": "#1b1c1c",
+                        "primary-container": "#db322f",
+                        "surface-bright": "#fbf9f9",
+                        "on-background": "#1b1c1c",
+                        "on-tertiary-container": "#f9fdff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "16px",
+                        "container-padding": "20px",
+                        "stack-lg": "24px",
+                        "section-gap": "40px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "stack-sm": "8px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Lexend"],
+                        "label-md": ["Lexend"],
+                        "headline-xl": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "body-md": ["Lexend"],
+                        "body-lg": ["Lexend"],
+                        "body-sm": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .ambient-shadow-soft {
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .ambient-shadow-active {
+            box-shadow: 0px 8px 24px rgba(229, 57, 53, 0.15);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen pb-24 md:pb-0 pt-[60px] md:pt-[72px]">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 border-b border-gray-100 dark:border-gray-800 shadow-sm bg-white/90 dark:bg-gray-900/90 backdrop-blur-md">
+<div class="flex items-center justify-between px-4 py-2 w-full max-w-[1200px] mx-auto h-[60px] md:h-[72px]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-red-600 dark:text-red-500" style="font-variation-settings: 'FILL' 1;">bloodtype</span>
+<span class="font-['Plus_Jakarta_Sans'] antialiased text-xl font-extrabold tracking-tight text-red-600 dark:text-red-500">LifeLink</span>
+</div>
+<!-- Web Nav (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-6">
+<a class="font-['Plus_Jakarta_Sans'] antialiased text-red-600 font-bold active:scale-98 transition-all" href="#">Home</a>
+<a class="font-['Plus_Jakarta_Sans'] antialiased text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 active:scale-98 transition-all px-3 py-2 rounded-lg" href="#">Request</a>
+<a class="font-['Plus_Jakarta_Sans'] antialiased text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 active:scale-98 transition-all px-3 py-2 rounded-lg" href="#">Status</a>
+<a class="font-['Plus_Jakarta_Sans'] antialiased text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 active:scale-98 transition-all px-3 py-2 rounded-lg" href="#">Profile</a>
+</nav>
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center overflow-hidden border border-outline-variant">
+<img alt="Patient profile avatar" class="w-full h-full object-cover" data-alt="Close-up portrait of a young woman with a subtle smile, soft natural lighting, clean background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5Fzg8bHmGGkX3tXvu_VdYNMxGUCfoBBseszPjjPAwhyfWsySkg2Nux4Sa3eTthEw8WbGE6wDR0czc6of1CQ_VJ26kSDNxllc_42OxUUnaOKJEHSiTkEIn5bDwXEcbP1z_laYTd580gselBpcEID3ok2A4og1X588ES0JEkQnMAoZ1GyUei4Ye-UZQZdrObtTSe3YkLkWlIiQoPeHS-6X3L57lBFibKiLMRnKK8s5mj07PCpcAOVPyKLQedvY5IcDzDJUIiEJF5WwB"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="max-w-[1200px] mx-auto px-container-padding py-section-gap flex flex-col gap-stack-lg">
+<!-- Welcome Area -->
+<div class="flex flex-col gap-unit">
+<h1 class="font-headline-xl text-headline-xl text-on-surface">Hello, Sarah.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Here is your care dashboard.</p>
+</div>
+<!-- Hero: Need Blood Action Card -->
+<div class="bg-surface-container-lowest rounded-xl p-container-padding ambient-shadow-active border border-primary-fixed relative overflow-hidden flex flex-col md:flex-row gap-stack-lg items-start md:items-center justify-between">
+<!-- Decorative gradient orb -->
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary-fixed rounded-full blur-[80px] opacity-60 pointer-events-none"></div>
+<div class="flex flex-col gap-stack-sm relative z-10 max-w-md">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary bg-primary-fixed/50 p-2 rounded-full" style="font-variation-settings: 'FILL' 1;">emergency</span>
+<span class="font-label-md text-label-md text-primary uppercase tracking-wider">Urgent Care</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Need Blood?</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Create a new request to notify compatible donors in your area immediately.</p>
+</div>
+<button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md text-label-md px-6 py-4 rounded-lg flex items-center gap-2 transition-colors relative z-10 w-full md:w-auto justify-center shadow-sm">
+<span class="material-symbols-outlined">add_circle</span>
+                Create Request
+            </button>
+</div>
+<!-- Active Requests Section -->
+<section class="flex flex-col gap-stack-md mt-section-gap">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Active Requests</h3>
+<a class="font-label-md text-label-md text-primary hover:text-on-primary-fixed-variant flex items-center gap-1" href="#">
+                    View All <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+<!-- Bento Grid Layout for Requests -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<!-- Active Request Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-container-padding ambient-shadow-soft border border-outline-variant flex flex-col gap-stack-md">
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center border border-outline-variant">
+<span class="font-headline-md text-headline-md text-primary">O-</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Req #8492</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">2 Units Needed</span>
+</div>
+</div>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-1 rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> In Progress
+                        </span>
+</div>
+<div class="flex flex-col gap-unit">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Donor Match</span>
+<span>1/2 Units Secured</span>
+</div>
+<!-- Donation Tracker Progress -->
+<div class="w-full h-2 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-1/2 rounded-full"></div>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2 border-t border-surface-variant mt-auto">
+<img alt="Donor avatar" class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="Small circular headshot of a young man smiling softly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD09Tjw8m8fAbmrLxEgIBl61fqwM_QfzAf-QZLkwFtSVZ26i6XFWZvsPXOUuWDLpaT0cTQWF5LN2dRo8DO1WN1ux6ohVnDYTKbWhIjfc98sL5StPjGX7si9LwXrfIrC-8JNGOPB8vWKZ4nKLZiRUTHnDwAnUIaK2yiapYVIsgryoeeq8fjJjOEFZFDcszUr3cjWYl6MWAMELKJtaxr2oVmzxIbadAEQhKnv-iBIY4hiBhX5L-T8SOhagg4F3MmPBKEVk01LHgvQS4HW"/>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface">Donor Assigned</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]">ETA: 2 Hours</span>
+</div>
+</div>
+</div>
+<!-- Active Request Card 2 (Pending) -->
+<div class="bg-surface-container-lowest rounded-xl p-container-padding ambient-shadow-soft border border-outline-variant flex flex-col gap-stack-md">
+<div class="flex justify-between items-start">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center border border-outline-variant">
+<span class="font-headline-md text-headline-md text-primary">A+</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Req #8495</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">1 Unit Needed</span>
+</div>
+</div>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm px-2 py-1 rounded-full flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Searching
+                        </span>
+</div>
+<div class="flex flex-col gap-unit">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Broadcasting to network...</span>
+<span>0/1 Units</span>
+</div>
+<!-- Donation Tracker Progress -->
+<div class="w-full h-2 bg-surface-variant rounded-full overflow-hidden relative">
+<div class="absolute top-0 left-0 h-full bg-secondary w-1/4 rounded-full opacity-50 animate-pulse"></div>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2 border-t border-surface-variant mt-auto">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant border-dashed">
+<span class="material-symbols-outlined text-[16px] text-secondary">person_search</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface">Awaiting Donor</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[10px]">Notifying 45 locals</span>
+</div>
+</div>
+</div>
+<!-- Info Card -->
+<div class="bg-tertiary-container rounded-xl p-container-padding flex flex-col justify-between items-start text-on-tertiary-container relative overflow-hidden h-full min-h-[160px]">
+<span class="material-symbols-outlined text-[120px] absolute -bottom-6 -right-6 opacity-10" style="font-variation-settings: 'FILL' 1;">medical_information</span>
+<div class="flex flex-col gap-2 relative z-10">
+<span class="material-symbols-outlined mb-2">info</span>
+<h4 class="font-headline-sm text-headline-sm">Preparing for Receipt</h4>
+<p class="font-body-sm text-body-sm opacity-90 max-w-[85%]">Ensure you have your hospital reference numbers ready when donors arrive.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<button class="fixed bottom-24 right-6 z-50 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-95 transition-transform hover:brightness-110 md:bottom-8">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">mic</span>
+</button><nav class="md:hidden fixed bottom-0 w-full z-50 rounded-t-lg border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-[0_-4px_12px_rgba(229,57,51,0.04)] font-['Plus_Jakarta_Sans'] text-[10px] font-semibold text-red-600 flex justify-around items-center px-2 py-3">
+<!-- Active Tab: Home -->
+<a class="flex flex-col items-center justify-center bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl px-3 py-1 hover:text-red-500 transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span>Home</span>
+</a>
+<!-- Inactive Tabs -->
+<a class="flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 px-3 py-1 hover:text-red-500 transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span>Request</span>
+</a>
+<a class="flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 px-3 py-1 hover:text-red-500 transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span>Status</span>
+</a>
+<a class="flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 px-3 py-1 hover:text-red-500 transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Profile</span>
+</a>
+</nav>
+</body></html>

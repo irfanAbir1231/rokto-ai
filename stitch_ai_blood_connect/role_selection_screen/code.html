@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rokto AI - Select Your Role</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Lexend:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#f2f0f0",
+                        "on-surface-variant": "#5b403d",
+                        "surface-container-high": "#e9e8e7",
+                        "on-tertiary-fixed": "#001f27",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed-dim": "#72d4ef",
+                        "surface-tint": "#bb171c",
+                        "primary-container": "#db322f",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#fbf9f9",
+                        "surface-variant": "#e3e2e2",
+                        "on-background": "#1b1c1c",
+                        "inverse-surface": "#303031",
+                        "on-surface": "#1b1c1c",
+                        "inverse-primary": "#ffb4ac",
+                        "secondary": "#5d5f5f",
+                        "on-secondary-container": "#616363",
+                        "on-primary-fixed-variant": "#93000d",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "outline": "#906f6c",
+                        "surface-container-low": "#f5f3f3",
+                        "on-secondary": "#ffffff",
+                        "surface-dim": "#dbdad9",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "surface-container": "#efeded",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#fbf9f9",
+                        "on-tertiary-fixed-variant": "#004e5d",
+                        "secondary-container": "#dfe0e0",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-container": "#f9fdff",
+                        "tertiary": "#006578",
+                        "primary-fixed-dim": "#ffb4ac",
+                        "tertiary-fixed": "#afecff",
+                        "on-secondary-fixed-variant": "#454747",
+                        "outline-variant": "#e4beb9",
+                        "background": "#fbf9f9",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#e3e2e2",
+                        "on-primary-container": "#fffbff",
+                        "on-primary-fixed": "#410002",
+                        "secondary-fixed": "#e2e2e2",
+                        "primary-fixed": "#ffdad6",
+                        "primary": "#b7131a",
+                        "tertiary-container": "#008097"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-padding": "20px",
+                        "stack-lg": "24px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "section-gap": "40px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Lexend"],
+                        "body-md": ["Lexend"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "headline-xl": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Lexend"],
+                        "body-sm": ["Lexend"],
+                        "label-md": ["Lexend"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom radio button styles hidden for visual cards */
+        input[type="radio"]:checked + div {
+            border-color: #b7131a; /* primary */
+            background-color: #fffbff; /* on-primary-container */
+        }
+        input[type="radio"]:checked + div .selection-icon {
+            opacity: 1;
+        }
+        input[type="radio"]:checked + div .card-icon {
+            color: #b7131a; /* primary */
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col items-center justify-center font-body-md">
+<!-- Main Container -->
+<main class="w-full max-w-[1200px] px-container-padding py-section-gap mx-auto flex flex-col md:flex-row items-center justify-center gap-section-gap">
+<!-- Left Side: Branding / Intro -->
+<div class="flex-1 flex flex-col justify-center max-w-md w-full">
+<div class="mb-stack-lg">
+<h1 class="font-headline-xl text-headline-xl text-primary mb-stack-sm tracking-tight">Rokto AI</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Welcome to the intelligent blood donation network. Please select how you will be using the platform today to personalize your experience.</p>
+</div>
+<div class="hidden md:block w-full h-64 rounded-xl bg-surface-container overflow-hidden shadow-sm relative">
+<img alt="Medical professionals working in a bright, modern, and sterile environment" class="w-full h-full object-cover opacity-80 mix-blend-multiply" data-alt="Soft focused background of a clean, modern medical facility with gentle natural lighting conveying hope and care" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP_73G1hERqEp268ZzACkmI-oZagj9jj8dHrcdO7tNGemU7aorPak5RVjQrCEdYRdR5RS5bE04ztNzQD-ZphYMQJeFuHQTlD1R2Mz-MbYGBInAx4xubKHjux3pz0zGFaiN64MhQufkao2LLTQkMG2o-omtbSO8EhKt0GeRud_TxmVbbOSfzKZI1ujReGXVDb0-z4olx436bywqIXSFmaOKg7zV4Y_a9emRDM-Srun2hPkdsjlnOWmx0LEzQT76SNluHYgyG1A29vtf"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+</div>
+</div>
+<!-- Right Side: Role Selection -->
+<div class="flex-1 w-full max-w-md bg-surface rounded-[24px] p-container-padding md:p-8 shadow-[0_8px_30px_rgba(183,19,26,0.05)] border border-surface-variant">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-stack-lg">Select Your Role</h2>
+<form class="flex flex-col gap-stack-md w-full">
+<!-- Donor Card -->
+<label class="relative cursor-pointer w-full group">
+<input class="sr-only" name="user_role" required="" type="radio" value="donor"/>
+<div class="w-full border-2 border-surface-container-high bg-surface-container-lowest rounded-xl p-stack-md flex items-center gap-stack-md transition-all duration-200 hover:border-primary-fixed-dim hover:shadow-md relative overflow-hidden">
+<div class="flex-shrink-0 w-12 h-12 rounded-full bg-error-container flex items-center justify-center card-icon text-on-error-container transition-colors">
+<span class="material-symbols-outlined" style="font-size: 28px;">bloodtype</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Donor</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">I want to donate blood and save lives in my community.</p>
+</div>
+<div class="selection-icon opacity-0 text-primary absolute right-stack-md transition-opacity duration-200">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+</div>
+</label>
+<!-- Patient / Guardian Card -->
+<label class="relative cursor-pointer w-full group">
+<input class="sr-only" name="user_role" type="radio" value="patient"/>
+<div class="w-full border-2 border-surface-container-high bg-surface-container-lowest rounded-xl p-stack-md flex items-center gap-stack-md transition-all duration-200 hover:border-primary-fixed-dim hover:shadow-md relative overflow-hidden">
+<div class="flex-shrink-0 w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center card-icon text-on-tertiary-fixed transition-colors">
+<span class="material-symbols-outlined" style="font-size: 28px;">personal_injury</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Patient / Guardian</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">I am looking for blood donors for myself or a loved one.</p>
+</div>
+<div class="selection-icon opacity-0 text-primary absolute right-stack-md transition-opacity duration-200">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+</div>
+</label>
+<!-- Hospital Card -->
+<label class="relative cursor-pointer w-full group">
+<input class="sr-only" name="user_role" type="radio" value="hospital"/>
+<div class="w-full border-2 border-surface-container-high bg-surface-container-lowest rounded-xl p-stack-md flex items-center gap-stack-md transition-all duration-200 hover:border-primary-fixed-dim hover:shadow-md relative overflow-hidden">
+<div class="flex-shrink-0 w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center card-icon text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined" style="font-size: 28px;">local_hospital</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Hospital</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">I represent a medical facility managing blood requests.</p>
+</div>
+<div class="selection-icon opacity-0 text-primary absolute right-stack-md transition-opacity duration-200">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+</div>
+</label>
+<!-- Action Button -->
+<div class="mt-stack-lg pt-stack-sm">
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-4 rounded-full shadow-[0_4px_12px_rgba(183,19,26,0.2)] hover:bg-on-error-container hover:shadow-[0_6px_16px_rgba(183,19,26,0.3)] transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2" type="submit">
+                        Continue
+                        <span class="material-symbols-outlined" style="font-size: 20px;">arrow_forward</span>
+</button>
+<p class="text-center font-label-sm text-label-sm text-secondary mt-stack-md">
+                        You can update your primary role later in Settings.
+                    </p>
+</div>
+</form>
+</div>
+</main>
+</body></html>
