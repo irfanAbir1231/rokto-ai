@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../providers/async_providers.dart';
 import '../../providers/workflow_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/process_page_components.dart';
@@ -27,7 +28,11 @@ class _HospitalInventoryMovementScreenState extends ConsumerState<HospitalInvent
 
   @override
   Widget build(BuildContext context) {
-    final workflow = ref.watch(workflowProvider);
+    final inventory = ref.watch(hospitalInventoryStreamProvider).value ??
+        const <String, int>{};
+    final movements =
+        ref.watch(hospitalInventoryMovementsProvider).value ??
+            const <Map<String, dynamic>>[];
     return ProcessScaffold(
       title: 'Stock Movement',
       subtitle: 'Inventory update',
@@ -49,20 +54,21 @@ class _HospitalInventoryMovementScreenState extends ConsumerState<HospitalInvent
         _TextInput(label: 'Reason', controller: _reasonController),
         ProcessInfoCard(
           title: 'Current stock',
-          children: workflow.inventory.entries
+          children: inventory.entries
               .map((entry) => ProcessMetricRow(label: entry.key, value: '${entry.value} units'))
               .toList(),
         ),
         const SizedBox(height: 16),
         ProcessInfoCard(
           title: 'Recent movements',
-          children: workflow.inventoryMovements.isEmpty
+          children: movements.isEmpty
               ? const [ProcessMetricRow(label: 'None', value: 'No stock movement recorded yet')]
-              : workflow.inventoryMovements
+              : movements
                   .take(4)
                   .map((movement) => ProcessMetricRow(
-                        label: movement.bloodGroup,
-                        value: '${movement.type}: ${movement.units > 0 ? '+' : ''}${movement.units} (${movement.linkedRequestId})',
+                        label: movement['bloodGroup'] as String? ?? '',
+                        value:
+                            '${movement['type'] ?? ''}: ${_units(movement) > 0 ? '+' : ''}${_units(movement)} (${movement['linkedRequestId'] ?? ''})',
                       ))
                   .toList(),
         ),
@@ -88,6 +94,12 @@ class _HospitalInventoryMovementScreenState extends ConsumerState<HospitalInvent
             linkedRequestId: ref.read(workflowProvider).activeRequestId,
           ),
         );
+  }
+
+  int _units(Map<String, dynamic> movement) {
+    final raw = movement['units'];
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '') ?? 0;
   }
 }
 

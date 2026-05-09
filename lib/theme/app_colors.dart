@@ -1,5 +1,50 @@
 import 'package:flutter/material.dart';
 
+@immutable
+class AppGradientColors extends ThemeExtension<AppGradientColors> {
+  const AppGradientColors({
+    required this.accentStart,
+    required this.accentEnd,
+  });
+
+  final Color accentStart;
+  final Color accentEnd;
+
+  static const AppGradientColors light = AppGradientColors(
+    accentStart: AppColors.primary,
+    accentEnd: AppColors.primaryContainer,
+  );
+
+  LinearGradient get accentGradient => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [accentStart, accentEnd],
+      );
+
+  @override
+  AppGradientColors copyWith({
+    Color? accentStart,
+    Color? accentEnd,
+  }) {
+    return AppGradientColors(
+      accentStart: accentStart ?? this.accentStart,
+      accentEnd: accentEnd ?? this.accentEnd,
+    );
+  }
+
+  @override
+  AppGradientColors lerp(
+    ThemeExtension<AppGradientColors>? other,
+    double t,
+  ) {
+    if (other is! AppGradientColors) return this;
+    return AppGradientColors(
+      accentStart: Color.lerp(accentStart, other.accentStart, t)!,
+      accentEnd: Color.lerp(accentEnd, other.accentEnd, t)!,
+    );
+  }
+}
+
 class AppColors {
   // Primary
   static const Color primary = Color(0xFFB7131A);
@@ -7,7 +52,7 @@ class AppColors {
   static const Color primaryContainer = Color(0xFFDB322F);
   static const Color onPrimaryContainer = Color(0xFFFFFBFF);
   static const Color primaryFixed = Color(0xFFFFDAD6);
-  
+
   // Secondary
   static const Color secondary = Color(0xFF5D5F5F);
   static const Color onSecondary = Color(0xFFFFFFFF);
@@ -38,7 +83,7 @@ class AppColors {
   static const Color surfaceTint = Color(0xFFBB171C);
 
   static const Color surfaceDim = Color(0xFFDBDAD9);
-  
+
   // Outline
   static const Color outline = Color(0xFF906F6C);
   static const Color outlineVariant = Color(0xFFE4BEB9);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../providers/async_providers.dart';
 import '../../providers/workflow_provider.dart';
 import '../../widgets/process_page_components.dart';
 
@@ -12,8 +14,40 @@ class HospitalRequestDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final workflow = ref.watch(workflowProvider);
-    final request = workflow.requestById(requestId ?? workflow.activeRequestId);
+    final id = requestId ?? workflow.activeRequestId;
+    if (id.isNotEmpty) {
+      final requestAsync = ref.watch(bloodRequestByIdProvider(id));
+      return requestAsync.when(
+        loading: () => const ProcessScaffold(
+          title: 'Request Detail',
+          subtitle: 'Loading',
+          icon: Icons.assignment,
+          children: [Center(child: CircularProgressIndicator())],
+        ),
+        error: (e, _) => ProcessScaffold(
+          title: 'Request Detail',
+          subtitle: 'Unavailable',
+          icon: Icons.assignment,
+          children: [Text('Failed to load request: $e')],
+        ),
+        data: (json) => _buildDetail(
+          context,
+          ref,
+          WorkflowRequest.fromJson(json),
+          workflow,
+        ),
+      );
+    }
+    final request = workflow.requestById(id);
+    return _buildDetail(context, ref, request, workflow);
+  }
 
+  Widget _buildDetail(
+    BuildContext context,
+    WidgetRef ref,
+    WorkflowRequest request,
+    WorkflowState workflow,
+  ) {
     return ProcessScaffold(
       title: 'Request Detail',
       subtitle: request.id,
@@ -55,7 +89,10 @@ class HospitalRequestDetailScreen extends ConsumerWidget {
           icon: Icons.edit,
           title: 'Update request status',
           subtitle: 'Screen donor, collect unit, issue blood, and close.',
-          route: '/hospital/update-request?id=${request.id}',
+          onTap: () {
+            ref.read(workflowProvider.notifier).cacheRequest(request);
+            context.push('/hospital/update-request?id=${request.id}');
+          },
         ),
       ],
     );

@@ -12,7 +12,20 @@
           "package_name": "com.example.blooddonation"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "45485684234-fvvd56it6g7istnob5hp9q9meou2ue6s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.blooddonation",
+            "certificate_hash": "9a427028d35c15f0408ff05b4f9a4c8fb83d1434"
+          }
+        },
+        {
+          "client_id": "45485684234-ufn5buf8q1aumedskep6g0tv33ee5i63.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDbNcbDMeSb3nWssf0vWcUkwMrayyGbg88"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "45485684234-ufn5buf8q1aumedskep6g0tv33ee5i63.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "45485684234-cejq8rlso3n7k285oi8qnsrealp5dv9q.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.blooddonation"
+              }
+            }
+          ]
         }
       }
     }

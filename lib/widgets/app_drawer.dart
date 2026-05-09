@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../providers/auth_provider.dart';
 import '../providers/workflow_provider.dart';
 import '../theme/app_colors.dart';
 import '../providers/user_provider.dart';
@@ -11,7 +13,11 @@ class AppDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentRole = ref.watch(userRoleProvider);
+    final UserRole currentRole = ref.watch(userRoleProvider);
+    final isThalassemiaPatient =
+        ref.watch(patientProfileProvider).value?['isThalassemiaPatient']
+            as bool? ??
+        false;
 
     return Drawer(
       backgroundColor: AppColors.surface,
@@ -19,7 +25,7 @@ class AppDrawer extends ConsumerWidget {
       child: Column(
         children: [
           // Drawer Header / User Profile
-          _buildHeader(context, ref),
+          _buildHeader(context, ref, currentRole),
 
           // Role Switcher Section
           _buildRoleSwitcher(context, ref, currentRole),
@@ -33,42 +39,97 @@ class AppDrawer extends ConsumerWidget {
                   context,
                   icon: Icons.person_outline,
                   label: 'My Profile',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.go('/profile');
+                  },
                 ),
+                if (currentRole == UserRole.hospital)
+                  _buildNavItem(
+                    context,
+                    icon: Icons.groups_outlined,
+                    label: 'Staff Management',
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/hospital/staff');
+                    },
+                  ),
+                if (currentRole == UserRole.donor)
+                  _buildNavItem(
+                    context,
+                    icon: Icons.volunteer_activism,
+                    label: 'Thalassemia Groups',
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/donor/thalassemia-groups');
+                    },
+                  ),
+                if (currentRole == UserRole.patient && isThalassemiaPatient)
+                  _buildNavItem(
+                    context,
+                    icon: Icons.medical_services_outlined,
+                    label: 'Thalassemia Care',
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.push('/patient/thalassemia-care');
+                    },
+                  ),
                 _buildNavItem(
                   context,
-                  icon: Icons.groups_outlined,
-                  label: 'Staff Management',
-                  onTap: () {},
+                  icon: Icons.notifications_outlined,
+                  label: 'Notifications',
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/notifications');
+                  },
                 ),
                 _buildNavItem(
                   context,
                   icon: Icons.settings_outlined,
                   label: 'Settings',
-                  isSelected: true, // Example state
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Settings coming soon')),
+                    );
+                  },
                 ),
                 _buildNavItem(
                   context,
                   icon: Icons.help_outline,
                   label: 'Help Center',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Help center coming soon')),
+                    );
+                  },
                 ),
               ],
             ),
           ),
 
           // Footer Links
-          _buildFooter(context),
+          _buildFooter(context, ref),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, WidgetRef ref) {
+  Widget _buildHeader(
+    BuildContext context,
+    WidgetRef ref,
+    UserRole currentRole,
+  ) {
     final donorProfile = ref.watch(workflowProvider).donorRegistration;
-    final donorName = donorProfile?.name ?? 'Guest';
-    final bloodGroup = donorProfile?.bloodGroup;
+    final account = ref.watch(userProfileProvider).value;
+    final patientProfile = ref.watch(patientProfileProvider).value;
+    final displayName =
+        account?.accountName ?? account?.email ?? 'Signed in user';
+    final bloodGroup =
+        patientProfile?['bloodGroup'] as String? ?? donorProfile?.bloodGroup;
+    final hasProfile =
+        donorProfile != null || account?.patientProfileComplete == true;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
@@ -82,9 +143,12 @@ class AppDrawer extends ConsumerWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primaryContainer, width: 2),
+                  border: Border.all(
+                    color: AppColors.primaryContainer,
+                    width: 2,
+                  ),
                 ),
-                child: UserAvatar(name: donorName, radius: 31),
+                child: UserAvatar(name: displayName, radius: 31),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -92,7 +156,7 @@ class AppDrawer extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      donorName,
+                      displayName,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -104,7 +168,10 @@ class AppDrawer extends ConsumerWidget {
                       children: [
                         if (bloodGroup != null) ...[
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.errorContainer.withOpacity(0.5),
                               borderRadius: BorderRadius.circular(12),
@@ -123,17 +190,17 @@ class AppDrawer extends ConsumerWidget {
                         Row(
                           children: [
                             Icon(
-                              donorProfile == null
+                              !hasProfile
                                   ? Icons.person_outline
                                   : Icons.verified,
-                              color: donorProfile == null
+                              color: !hasProfile
                                   ? AppColors.onSurfaceVariant
                                   : AppColors.tertiary,
                               size: 14,
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              donorProfile == null
+                              !hasProfile
                                   ? 'Profile not set'
                                   : 'Verified Profile',
                               style: GoogleFonts.lexend(
@@ -154,7 +221,19 @@ class AppDrawer extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () async {
+                Navigator.pop(context);
+                if (currentRole == UserRole.donor) {
+                  context.push('/donor/register');
+                } else {
+                  ref.read(userRoleProvider.notifier).state = UserRole.donor;
+                  await ref
+                      .read(authServiceProvider)
+                      .saveUserRole(UserRole.donor);
+                  if (!context.mounted) return;
+                  context.go('/home');
+                }
+              },
               icon: const Icon(Icons.favorite, size: 20),
               label: const Text('Donate Now'),
               style: ElevatedButton.styleFrom(
@@ -173,7 +252,11 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-  Widget _buildRoleSwitcher(BuildContext context, WidgetRef ref, UserRole currentRole) {
+  Widget _buildRoleSwitcher(
+    BuildContext context,
+    WidgetRef ref,
+    UserRole currentRole,
+  ) {
     return Container(
       padding: const EdgeInsets.all(20),
       color: AppColors.surfaceContainerLow.withOpacity(0.5),
@@ -198,9 +281,14 @@ class AppDrawer extends ConsumerWidget {
                 currentRole: currentRole,
                 label: 'Donor',
                 icon: Icons.bloodtype,
-                onTap: () {
+                onTap: () async {
                   ref.read(userRoleProvider.notifier).state = UserRole.donor;
+                  await ref
+                      .read(authServiceProvider)
+                      .saveUserRole(UserRole.donor);
+                  if (!context.mounted) return;
                   Navigator.pop(context);
+                  context.go('/home');
                 },
               ),
               const SizedBox(width: 8),
@@ -210,9 +298,19 @@ class AppDrawer extends ConsumerWidget {
                 currentRole: currentRole,
                 label: 'Patient',
                 icon: Icons.personal_injury,
-                onTap: () {
+                onTap: () async {
                   ref.read(userRoleProvider.notifier).state = UserRole.patient;
+                  await ref
+                      .read(authServiceProvider)
+                      .saveUserRole(UserRole.patient);
+                  if (!context.mounted) return;
                   Navigator.pop(context);
+                  final profile = ref.read(userProfileProvider).value;
+                  if (profile?.patientProfileComplete != true) {
+                    context.go('/patient/profile-setup');
+                  } else {
+                    context.go('/home');
+                  }
                 },
               ),
               const SizedBox(width: 8),
@@ -222,9 +320,14 @@ class AppDrawer extends ConsumerWidget {
                 currentRole: currentRole,
                 label: 'Hospital',
                 icon: Icons.local_hospital,
-                onTap: () {
+                onTap: () async {
                   ref.read(userRoleProvider.notifier).state = UserRole.hospital;
+                  await ref
+                      .read(authServiceProvider)
+                      .saveUserRole(UserRole.hospital);
+                  if (!context.mounted) return;
                   Navigator.pop(context);
+                  context.go('/home');
                 },
               ),
             ],
@@ -250,17 +353,23 @@ class AppDrawer extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryContainer.withOpacity(0.1) : AppColors.surfaceContainerHighest,
+            color: isSelected
+                ? AppColors.primaryContainer.withOpacity(0.1)
+                : AppColors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? AppColors.primaryContainer.withOpacity(0.2) : Colors.transparent,
+              color: isSelected
+                  ? AppColors.primaryContainer.withOpacity(0.2)
+                  : Colors.transparent,
             ),
           ),
           child: Column(
             children: [
               Icon(
                 icon,
-                color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.onSurfaceVariant,
                 size: 24,
               ),
               const SizedBox(height: 4),
@@ -269,7 +378,9 @@ class AppDrawer extends ConsumerWidget {
                 style: GoogleFonts.lexend(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -308,7 +419,7 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context) {
+  Widget _buildFooter(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: Column(
@@ -328,7 +439,10 @@ class AppDrawer extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-            onPressed: () {},
+            onPressed: () async {
+              await ref.read(authServiceProvider).signOut();
+              if (context.mounted) context.go('/login');
+            },
             icon: const Icon(Icons.logout),
             label: const Text('Logout'),
             style: OutlinedButton.styleFrom(

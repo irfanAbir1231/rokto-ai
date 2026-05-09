@@ -1,28 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/admin_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/user_provider.dart';
 import '../../theme/app_colors.dart';
 
-class PhoneLoginScreen extends StatefulWidget {
+class PhoneLoginScreen extends ConsumerStatefulWidget {
   const PhoneLoginScreen({super.key});
 
   @override
-  State<PhoneLoginScreen> createState() => _PhoneLoginScreenState();
+  ConsumerState<PhoneLoginScreen> createState() => _PhoneLoginScreenState();
 }
 
-class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
-  final TextEditingController _phoneController = TextEditingController();
+class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
   bool _isEnSelected = true;
   bool _isHoveringIcon = false;
+  bool _isSigningIn = false;
 
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    super.dispose();
-  }
+  Future<void> _onContinueWithGoogle() async {
+    setState(() => _isSigningIn = true);
+    try {
+      final credential = await ref.read(authServiceProvider).signInWithGoogle();
+      final uid = credential.user?.uid;
+      if (uid == null || !mounted) return;
 
-  void _onSendOtp() {
-    // Navigate to OTP screen
-    context.push('/otp');
+      final profile = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+      if (!mounted) return;
+
+      final data = profile.data();
+      final roleName = data?['role'] as String?;
+      final patientProfileComplete = data?['patientProfileComplete'] == true;
+      UserRole? role;
+      if (roleName != null) {
+        try {
+          role = UserRole.values.byName(roleName);
+          ref.read(userRoleProvider.notifier).state = role;
+        } on ArgumentError {
+          // Unknown roles fall through to the role-selection screen below.
+        }
+      }
+
+      if (role == null) {
+        context.go('/role-selection');
+      } else if (role == UserRole.patient && !patientProfileComplete) {
+        context.go('/patient/profile-setup');
+      } else {
+        context.go('/home');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      final message =
+          error.toString().contains('serverClientId must be provided')
+          ? 'Google sign-in is missing the Web OAuth client ID. Add a Web OAuth client in Firebase and re-download google-services.json, or run with --dart-define=GOOGLE_WEB_CLIENT_ID=<web-client-id>.'
+          : 'Google sign-in failed: $error';
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
   }
 
   @override
@@ -59,7 +100,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   ),
                 ),
               ),
-              
+
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -69,11 +110,15 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                       children: [
                         // Icon
                         MouseRegion(
-                          onEnter: (_) => setState(() => _isHoveringIcon = true),
-                          onExit: (_) => setState(() => _isHoveringIcon = false),
+                          onEnter: (_) =>
+                              setState(() => _isHoveringIcon = true),
+                          onExit: (_) =>
+                              setState(() => _isHoveringIcon = false),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            transform: Matrix4.rotationZ(_isHoveringIcon ? 0 : -0.2), // -12 degrees approx
+                            transform: Matrix4.rotationZ(
+                              _isHoveringIcon ? 0 : -0.2,
+                            ), // -12 degrees approx
                             alignment: Alignment.center,
                             width: 80,
                             height: 80,
@@ -82,7 +127,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primaryContainer.withOpacity(0.15),
+                                  color: AppColors.primaryContainer.withOpacity(
+                                    0.15,
+                                  ),
                                   blurRadius: 24,
                                   offset: const Offset(0, 8),
                                 ),
@@ -96,10 +143,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        
-                        // Texts
+
                         Text(
-                          'Enter phone number',
+                          'Welcome to Rokto AI',
                           style: textTheme.headlineLarge?.copyWith(
                             color: AppColors.onBackground,
                             letterSpacing: -0.5,
@@ -108,7 +154,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'We\'ll send you a One-Time Password (OTP) to verify your account and keep you secure.',
+                          'Continue securely with your Google account to manage real blood requests, donor matches, and patient care details.',
                           style: textTheme.bodyMedium?.copyWith(
                             color: AppColors.onSurfaceVariant,
                           ),
@@ -116,107 +162,81 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                         ),
                         const SizedBox(height: 40),
 
-                        // Form
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 4.0, bottom: 8.0),
-                            child: Text(
-                              'Phone Number',
-                              style: textTheme.labelLarge?.copyWith(
-                                color: AppColors.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.outlineVariant),
-                          ),
-                          child: Row(
-                            children: [
-                              // Country Code Prefix
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.surfaceContainerLow,
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(12),
-                                    bottomLeft: Radius.circular(12),
-                                  ),
-                                  border: Border(
-                                    right: BorderSide(color: AppColors.outlineVariant),
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      '+880',
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: AppColors.onSurface,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const Icon(
-                                      Icons.expand_more,
-                                      size: 18,
-                                      color: AppColors.onSurfaceVariant,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Input Field
-                              Expanded(
-                                child: TextField(
-                                  controller: _phoneController,
-                                  keyboardType: TextInputType.phone,
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: AppColors.onSurface,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: '1XXXXXXXXX',
-                                    hintStyle: textTheme.bodyLarge?.copyWith(
-                                      color: AppColors.onSurfaceVariant.withOpacity(0.4),
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        
-                        // Send OTP Button
                         SizedBox(
                           width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: _onSendOtp,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.onPrimary,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: OutlinedButton(
+                            onPressed: _isSigningIn
+                                ? null
+                                : _onContinueWithGoogle,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.onSurface,
+                              padding: const EdgeInsets.symmetric(vertical: 15),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              elevation: 0,
+                              side: const BorderSide(
+                                color: AppColors.outlineVariant,
+                              ),
+                              backgroundColor: AppColors.surfaceContainerLowest,
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  'Send OTP',
-                                  style: textTheme.headlineSmall?.copyWith(
-                                    color: AppColors.onPrimary,
+                            child: _isSigningIn
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 22,
+                                        height: 22,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            11,
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'G',
+                                          style: TextStyle(
+                                            color: Color(0xFF4285F4),
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        'Continue with Google',
+                                        style: textTheme.labelLarge?.copyWith(
+                                          color: AppColors.onSurface,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.arrow_right_alt, size: 24),
-                              ],
-                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton.icon(
+                          onPressed: _isSigningIn
+                              ? null
+                              : () {
+                                  ref
+                                      .read(adminReturnPathProvider.notifier)
+                                      .state = GoRouterState.of(
+                                    context,
+                                  ).uri.toString();
+                                  context.push('/admin/login');
+                                },
+                          icon: const Icon(Icons.admin_panel_settings_outlined),
+                          label: const Text('Admin Login'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.primary,
                           ),
                         ),
                       ],
@@ -224,7 +244,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   ),
                 ),
               ),
-              
+
               // Footer
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24.0),
@@ -236,7 +256,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                       height: 1.5,
                     ),
                     children: const [
-                      TextSpan(text: 'By continuing, you agree to Rokto AI\'s\n'),
+                      TextSpan(
+                        text: 'By continuing, you agree to Rokto AI\'s\n',
+                      ),
                       TextSpan(
                         text: 'Terms of Service',
                         style: TextStyle(
@@ -264,7 +286,11 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     );
   }
 
-  Widget _buildLanguageButton(String text, bool isSelected, VoidCallback onTap) {
+  Widget _buildLanguageButton(
+    String text,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -279,15 +305,15 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                     color: Colors.black.withOpacity(0.05),
                     blurRadius: 2,
                     offset: const Offset(0, 1),
-                  )
+                  ),
                 ]
               : null,
         ),
         child: Text(
           text,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
-              ),
+            color: isSelected ? AppColors.primary : AppColors.onSurfaceVariant,
+          ),
         ),
       ),
     );

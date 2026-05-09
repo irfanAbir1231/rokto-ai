@@ -1,65 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/app_page_app_bar.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/navigation_provider.dart';
-import '../../providers/workflow_provider.dart';
+import '../../providers/async_providers.dart';
 
 class HospitalInventoryScreen extends ConsumerWidget {
   const HospitalInventoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workflow = ref.watch(workflowProvider);
+    final inventoryAsync = ref.watch(hospitalInventoryStreamProvider);
+    final movementsAsync = ref.watch(hospitalInventoryMovementsProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () {
-            ref.read(rootScaffoldKeyProvider).currentState?.openDrawer();
-          },
-          icon: const Icon(Icons.menu, color: AppColors.primary),
-        ),
-        title: const Text(
-          'Blood Inventory',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
+      appBar: AppPageAppBar.drawer(
+        title: 'Blood Inventory',
         actions: [
           IconButton(
             onPressed: () => context.push('/hospital/inventory-movement'),
             icon: const Icon(Icons.refresh, color: AppColors.primary),
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: Colors.grey.withOpacity(0.1),
-            height: 1,
-          ),
-        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLiveInventory(workflow),
+            inventoryAsync.when(
+              data: _buildLiveInventory,
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => _buildError('Failed to load inventory: $e'),
+            ),
             const SizedBox(height: 32),
-            _buildInventoryHistory(workflow),
+            movementsAsync.when(
+              data: _buildInventoryHistory,
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => _buildError('Failed to load movements: $e'),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildLiveInventory(WorkflowState workflow) {
+  Widget _buildLiveInventory(Map<String, int> inventory) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -84,7 +71,7 @@ class HospitalInventoryScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 16),
-        if (workflow.inventory.isEmpty)
+        if (inventory.isEmpty)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(24),
@@ -108,7 +95,7 @@ class HospitalInventoryScreen extends ConsumerWidget {
             crossAxisSpacing: 16,
             childAspectRatio: 0.75,
             children: [
-              for (final item in workflow.inventory.entries)
+              for (final item in inventory.entries)
                 _buildInventoryCard(
                   item.key,
                   item.value,
@@ -198,7 +185,7 @@ class HospitalInventoryScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInventoryHistory(WorkflowState workflow) {
+  Widget _buildInventoryHistory(List<Map<String, dynamic>> movements) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -211,19 +198,41 @@ class HospitalInventoryScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (workflow.inventoryMovements.isEmpty)
+        if (movements.isEmpty)
           _buildHistoryItem('No movement', 'Pending', '0 Units', 'Now', AppColors.secondary)
         else
-          for (final movement in workflow.inventoryMovements.take(5))
+          for (final movement in movements.take(5))
             _buildHistoryItem(
-              movement.bloodGroup,
-              movement.type,
-              '${movement.units > 0 ? '+' : ''}${movement.units} Unit',
-              movement.linkedRequestId,
-              movement.units < 0 ? AppColors.error : Colors.green,
+              movement['bloodGroup'] as String? ?? '',
+              movement['type'] as String? ?? '',
+              '${_units(movement) > 0 ? '+' : ''}${_units(movement)} Unit',
+              movement['linkedRequestId'] as String? ?? '',
+              _units(movement) < 0 ? AppColors.error : Colors.green,
             ),
       ],
     );
+  }
+
+  Widget _buildError(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.surfaceVariant),
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(color: AppColors.error),
+      ),
+    );
+  }
+
+  int _units(Map<String, dynamic> movement) {
+    final raw = movement['units'];
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '') ?? 0;
   }
 
   Widget _buildHistoryItem(String group, String type, String units, String time, Color color) {

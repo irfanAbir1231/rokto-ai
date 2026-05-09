@@ -5,6 +5,7 @@ class AppConstants {
   static const String workflowStateKey = 'workflow_state_v1';
   static const String authTokenKey = 'auth_token';
   static const String lastSyncKey = 'last_sync_timestamp';
+  static const String userProfileCompleteKey = 'user_profile_complete';
 
   // Error messages
   static const String networkErrorMessage =

@@ -4,12 +4,27 @@ class AppConfig {
   static const Environment environment = Environment.development;
   static const String appName = 'Rokto AI';
   static const String appVersion = '1.0.0';
+  static const String adminPassword = 'admin';
 
   // API Configuration
   static const String baseUrl = 'https://api.roktoai.com';
   static const String notificationBackendUrl = String.fromEnvironment(
     'NOTIFICATION_BACKEND_URL',
-    defaultValue: 'https://api.roktoai.com',
+    defaultValue: '',
+  );
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '',
+  );
+  static const String barikoimapsApiKey = String.fromEnvironment(
+    'BARIKOI_API_KEY',
+    defaultValue: '',
+  );
+  static const String groqApiKey =
+      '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';
+  static const String groqModel = String.fromEnvironment(
+    'GROQ_MODEL',
+    defaultValue: 'openai/gpt-oss-20b',
   );
   static const Duration apiTimeout = Duration(seconds: 30);
   static const int maxRetries = 3;
@@ -18,8 +33,7 @@ class AppConfig {
   // MongoDB Configuration
   static const String mongodbUri = String.fromEnvironment(
     'MONGODB_URI',
-    defaultValue:
-        'mongodb+srv://irfanhakim_db_user:fKaUkJ6ILrspIfEG@cluster0.sefgnds.mongodb.net/?appName=Cluster0',
+    defaultValue: '',
   );
   static const String mongodbDatabaseName = String.fromEnvironment(
     'MONGODB_DATABASE',

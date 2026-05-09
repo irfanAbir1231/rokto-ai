@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'app_card.dart';
 
 class UrgentRequestItem extends StatelessWidget {
   final String bloodType;
   final String hospitalName;
-  final String distance;
+  final String requestMeta;
   final String matchStatus;
+  final IconData matchStatusIcon;
+  final Color? matchStatusColor;
   final bool isRespondButton;
   final Color? badgeColor;
   final Color? badgeTextColor;
@@ -14,8 +17,10 @@ class UrgentRequestItem extends StatelessWidget {
     super.key,
     required this.bloodType,
     required this.hospitalName,
-    required this.distance,
+    required this.requestMeta,
     required this.matchStatus,
+    this.matchStatusIcon = Icons.info,
+    this.matchStatusColor,
     this.isRespondButton = true,
     this.badgeColor,
     this.badgeTextColor,
@@ -26,20 +31,8 @@ class UrgentRequestItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.surfaceContainer),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
       child: Column(
         children: [
           Row(
@@ -89,7 +82,7 @@ class UrgentRequestItem extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              distance,
+                              requestMeta,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: AppColors.onSurfaceVariant),
                             ),
@@ -107,20 +100,18 @@ class UrgentRequestItem extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              isRespondButton ? Icons.check_circle : Icons.info,
+                              matchStatusIcon,
                               size: 16,
-                              color: isRespondButton
-                                  ? AppColors.tertiary
-                                  : AppColors.onSurfaceVariant,
+                              color:
+                                  matchStatusColor ?? AppColors.onSurfaceVariant,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               matchStatus,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: isRespondButton
-                                        ? AppColors.tertiary
-                                        : AppColors.onSurfaceVariant,
+                                    color: matchStatusColor ??
+                                        AppColors.onSurfaceVariant,
                                   ),
                             ),
                           ],

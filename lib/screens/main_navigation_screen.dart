@@ -17,6 +17,7 @@ class MainNavigationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(userRoleProvider);
+    final activeRole = role;
     final scaffoldKey = ref.watch(rootScaffoldKeyProvider);
 
     return Scaffold(
@@ -56,7 +57,7 @@ class MainNavigationScreen extends ConsumerWidget {
             fontWeight: FontWeight.w500,
             fontSize: 12,
           ),
-          items: _buildNavItems(role),
+          items: _buildNavItems(activeRole),
         ),
       ),
     );
@@ -112,4 +113,3 @@ class MainNavigationScreen extends ConsumerWidget {
     ];
   }
 }
-

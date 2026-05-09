@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/app_config.dart';
+import '../../models/hospital_profile.dart';
+import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/app_page_app_bar.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/navigation_provider.dart';
 import '../../providers/workflow_provider.dart';
 
 class HospitalProfileScreen extends ConsumerWidget {
@@ -12,58 +14,70 @@ class HospitalProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final profileAsync = ref.watch(hospitalProfileFirestoreProvider);
     final workflow = ref.watch(workflowProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () {
-            ref.read(rootScaffoldKeyProvider).currentState?.openDrawer();
-          },
-          icon: const Icon(Icons.menu, color: AppColors.primary),
-        ),
-        title: const Text(
-          AppConfig.appName,
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
+      appBar: AppPageAppBar.drawer(
+        title: AppConfig.appName,
         actions: [
           IconButton(
             onPressed: () {},
             icon: const Icon(Icons.notifications_outlined, color: AppColors.primary),
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: Colors.grey.withOpacity(0.1),
-            height: 1,
-          ),
-        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHospitalHeader(context, workflow.hospitalProfile),
-            const SizedBox(height: 32),
-            _buildFacilityInfo(workflow.hospitalProfile),
-            const SizedBox(height: 32),
-            _buildStaffAccess(context, workflow.staff),
-            const SizedBox(height: 100), // Space for bottom nav
-          ],
+        child: profileAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Text('Failed to load hospital profile: $e'),
+          data: (raw) {
+            if (raw == null) {
+              return _buildMissingProfile(context);
+            }
+            final profile =
+                HospitalProfile.fromMap(raw['id'] as String? ?? '', raw);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHospitalHeader(context, profile),
+                const SizedBox(height: 32),
+                _buildFacilityInfo(profile),
+                const SizedBox(height: 32),
+                _buildStaffAccess(context, workflow.staff),
+                const SizedBox(height: 100), // Space for bottom nav
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildHospitalHeader(BuildContext context, HospitalProfileDraft profile) {
+  Widget _buildMissingProfile(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_hospital, size: 48, color: AppColors.primary),
+          const SizedBox(height: 16),
+          const Text(
+            'No hospital profile found',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => context.push('/hospital/register'),
+            icon: const Icon(Icons.app_registration),
+            label: const Text('Register Hospital'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHospitalHeader(BuildContext context, HospitalProfile profile) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -117,9 +131,9 @@ class HospitalProfileScreen extends ConsumerWidget {
                     color: AppColors.tertiaryContainer.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(100),
                   ),
-                  child: const Text(
-                    'Verified Facility',
-                    style: TextStyle(
+                  child: Text(
+                    _verificationLabel(profile.verificationStatus),
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: AppColors.tertiary,
@@ -134,7 +148,7 @@ class HospitalProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            profile.name,
+            profile.hospitalName,
             style: const TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.w700,
@@ -162,7 +176,7 @@ class HospitalProfileScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => context.push('/hospital/edit-profile'),
+              onPressed: () => context.push('/hospital/register'),
               icon: const Icon(Icons.edit, size: 20),
               label: const Text('Edit Profile'),
               style: ElevatedButton.styleFrom(
@@ -184,7 +198,7 @@ class HospitalProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildFacilityInfo(HospitalProfileDraft profile) {
+  Widget _buildFacilityInfo(HospitalProfile profile) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -214,6 +228,14 @@ class HospitalProfileScreen extends ConsumerWidget {
           _buildInfoRow(Icons.call, 'Emergency Contact', profile.phone),
           const SizedBox(height: 16),
           _buildInfoRow(Icons.mail, 'Official Email', profile.email),
+          const SizedBox(height: 16),
+          _buildInfoRow(
+            Icons.location_city,
+            'City / Division',
+            [profile.city, profile.division]
+                .where((part) => part.trim().isNotEmpty)
+                .join(', '),
+          ),
           const SizedBox(height: 16),
           _buildInfoRow(Icons.schedule, 'Donation Hours', 'Sun-Thu: 8:00 AM - 8:00 PM', subtext: 'Fri-Sat: 9:00 AM - 4:00 PM'),
         ],
@@ -401,5 +423,16 @@ class HospitalProfileScreen extends ConsumerWidget {
     if (parts.length == 1) return parts.first.characters.first.toUpperCase();
     return '${parts.first.characters.first}${parts.last.characters.first}'
         .toUpperCase();
+  }
+
+  String _verificationLabel(HospitalVerificationStatus status) {
+    switch (status) {
+      case HospitalVerificationStatus.verified:
+        return 'Verified Facility';
+      case HospitalVerificationStatus.rejected:
+        return 'Verification Rejected';
+      case HospitalVerificationStatus.pending:
+        return 'Pending Verification';
+    }
   }
 }

@@ -12,24 +12,31 @@ class DonorAcceptConfirmationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final workflow = ref.watch(workflowProvider);
     final request = workflow.activeRequest;
+    final selectedUnits =
+        int.tryParse(
+          GoRouterState.of(context).uri.queryParameters['units'] ?? '',
+        ) ??
+        workflow.donorCommittedUnits;
+    final committedUnits = selectedUnits.clamp(1, request.unitsNeeded).toInt();
 
     if (!workflow.isDonorRegistered) {
       return const ProcessScaffold(
         title: 'Register Required',
         subtitle: 'Register as a donor before accepting requests',
         icon: Icons.how_to_reg,
-        children: [
-          ProcessStatusCard(
-            title: 'Donor profile missing',
-            value: 'Registration needed',
-            detail: 'Complete your donor information so patients and hospitals can verify and contact you.',
-          ),
-        ],
         bottomAction: ProcessBottomAction(
           label: 'Register as Donor',
           icon: Icons.arrow_forward,
           route: '/donor/register',
         ),
+        children: [
+          ProcessStatusCard(
+            title: 'Donor profile missing',
+            value: 'Registration needed',
+            detail:
+                'Complete your donor information so patients and hospitals can verify and contact you.',
+          ),
+        ],
       );
     }
 
@@ -37,11 +44,23 @@ class DonorAcceptConfirmationScreen extends ConsumerWidget {
       title: 'Confirm Donation',
       subtitle: 'Commit to ${request.id}',
       icon: Icons.volunteer_activism,
+      bottomAction: ProcessBottomAction(
+        label: 'Confirm and Continue',
+        icon: Icons.check_circle,
+        onPressed: () {
+          ref
+              .read(workflowProvider.notifier)
+              .acceptDonation(committedUnits: committedUnits);
+          context.push('/donor/appointment');
+        },
+      ),
       children: [
         ProcessStatusCard(
           title: 'You are accepting',
-          value: '${request.bloodGroup} blood',
-          detail: '${request.patientName} needs ${request.unitsNeeded} units at ${request.ward}.',
+          value:
+              '$committedUnits ${request.bloodGroup} unit${committedUnits == 1 ? '' : 's'}',
+          detail:
+              '${request.patientName} needs ${request.unitsNeeded} unit${request.unitsNeeded == 1 ? '' : 's'} at ${request.ward}.',
         ),
         const SizedBox(height: 16),
         const ProcessInfoCard(
@@ -49,18 +68,12 @@ class DonorAcceptConfirmationScreen extends ConsumerWidget {
           children: [
             ProcessChecklistItem(text: 'I am feeling healthy today.'),
             ProcessChecklistItem(text: 'I have eaten and had water recently.'),
-            ProcessChecklistItem(text: 'I can reach the blood bank before 2:00 PM.'),
+            ProcessChecklistItem(
+              text: 'I can reach the blood bank before 2:00 PM.',
+            ),
           ],
         ),
       ],
-      bottomAction: ProcessBottomAction(
-        label: 'Confirm and Continue',
-        icon: Icons.check_circle,
-        onPressed: () {
-          ref.read(workflowProvider.notifier).acceptDonation();
-          context.push('/donor/appointment');
-        },
-      ),
     );
   }
 }

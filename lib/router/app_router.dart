@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../screens/auth/splash_screen.dart';
 import '../screens/auth/phone_login_screen.dart';
-import '../screens/auth/otp_verification_screen.dart';
+import '../screens/auth/patient_profile_setup_screen.dart';
 import '../screens/auth/role_selection_screen.dart';
 import '../screens/donor/donor_home_screen.dart';
 import '../screens/donor/requests_list_screen.dart';
@@ -37,7 +37,16 @@ import '../screens/hospital/inventory_stock_movement_screen.dart';
 import '../screens/hospital/emergency_broadcast_screen.dart';
 import '../screens/hospital/staff_management_screen.dart';
 import '../screens/hospital/edit_hospital_profile_screen.dart';
+import '../screens/hospital/register_hospital_screen.dart';
+import '../screens/admin/admin_dashboard_screen.dart';
+import '../screens/admin/admin_donors_screen.dart';
+import '../screens/admin/admin_hospitals_screen.dart';
+import '../screens/admin/admin_login_screen.dart';
+import '../screens/admin/admin_patients_screen.dart';
+import '../screens/admin/admin_requests_screen.dart';
 import '../screens/notifications/notification_center_screen.dart';
+import '../screens/patient/thalassemia_group_screen.dart';
+import '../screens/donor/thalassemia_donor_screen.dart';
 import '../screens/main_navigation_screen.dart';
 import '../providers/user_provider.dart';
 
@@ -53,12 +62,14 @@ final appRouter = GoRouter(
       builder: (context, state) => const PhoneLoginScreen(),
     ),
     GoRoute(
-      path: '/otp',
-      builder: (context, state) => const OtpVerificationScreen(),
-    ),
-    GoRoute(
       path: '/role-selection',
       builder: (context, state) => const RoleSelectionScreen(),
+    ),
+    GoRoute(
+      path: '/patient/profile-setup',
+      builder: (context, state) => PatientProfileSetupScreen(
+        returnPath: state.uri.queryParameters['return'] ?? '/home',
+      ),
     ),
 
     // Main App Navigation Shell
@@ -74,9 +85,11 @@ final appRouter = GoRouter(
               builder: (context, state) => Consumer(
                 builder: (context, ref, child) {
                   final role = ref.watch(userRoleProvider);
-                  if (role == UserRole.hospital)
+                  final activeRole = role;
+                  if (activeRole == UserRole.hospital) {
                     return const HospitalDashboardScreen();
-                  return role == UserRole.donor
+                  }
+                  return activeRole == UserRole.donor
                       ? const DonorHomeScreen()
                       : const PatientHomeScreen();
                 },
@@ -97,9 +110,11 @@ final appRouter = GoRouter(
               builder: (context, state) => Consumer(
                 builder: (context, ref, child) {
                   final role = ref.watch(userRoleProvider);
-                  if (role == UserRole.hospital)
+                  final activeRole = role;
+                  if (activeRole == UserRole.hospital) {
                     return const ManageRequestsScreen();
-                  return role == UserRole.donor
+                  }
+                  return activeRole == UserRole.donor
                       ? const RequestsListScreen()
                       : const PatientRequestsScreen();
                 },
@@ -122,9 +137,11 @@ final appRouter = GoRouter(
               builder: (context, state) => Consumer(
                 builder: (context, ref, child) {
                   final role = ref.watch(userRoleProvider);
-                  if (role == UserRole.hospital)
+                  final activeRole = role;
+                  if (activeRole == UserRole.hospital) {
                     return const HospitalInventoryScreen();
-                  return role == UserRole.donor
+                  }
+                  return activeRole == UserRole.donor
                       ? const DonationHistoryScreen()
                       : const PatientHistoryScreen();
                 },
@@ -139,9 +156,11 @@ final appRouter = GoRouter(
               builder: (context, state) => Consumer(
                 builder: (context, ref, child) {
                   final role = ref.watch(userRoleProvider);
-                  if (role == UserRole.hospital)
+                  final activeRole = role;
+                  if (activeRole == UserRole.hospital) {
                     return const HospitalProfileScreen();
-                  return role == UserRole.donor
+                  }
+                  return activeRole == UserRole.donor
                       ? const DonorProfileScreen()
                       : const PatientProfileScreen();
                 },
@@ -224,8 +243,54 @@ final appRouter = GoRouter(
       builder: (context, state) => const HospitalEditProfileScreen(),
     ),
     GoRoute(
+      path: '/hospital/register',
+      builder: (context, state) => const RegisterHospitalScreen(),
+    ),
+    GoRoute(
+      path: '/patient/thalassemia-groups',
+      builder: (context, state) => const ThalassemiaGroupScreen(),
+    ),
+    GoRoute(
+      path: '/patient/thalassemia-group-detail',
+      builder: (context, state) => ThalassemiaGroupScreen(
+        // requestId passed as query param; GroupScreen uses tabs so
+        // the detail view is the same screen pre-selected on schedule tab
+        key: ValueKey(state.uri.queryParameters['id']),
+      ),
+    ),
+    GoRoute(
+      path: '/donor/thalassemia-groups',
+      builder: (context, state) => const ThalassemiaDonorScreen(),
+    ),
+    GoRoute(
       path: '/notifications',
       builder: (context, state) => const NotificationCenterScreen(),
+    ),
+    GoRoute(
+      path: '/admin/login',
+      builder: (context, state) => const AdminLoginScreen(),
+    ),
+    GoRoute(
+      path: '/admin',
+      builder: (context, state) => const AdminDashboardScreen(),
+      routes: [
+        GoRoute(
+          path: 'donors',
+          builder: (context, state) => const AdminDonorsScreen(),
+        ),
+        GoRoute(
+          path: 'patients',
+          builder: (context, state) => const AdminPatientsScreen(),
+        ),
+        GoRoute(
+          path: 'hospitals',
+          builder: (context, state) => const AdminHospitalsScreen(),
+        ),
+        GoRoute(
+          path: 'requests',
+          builder: (context, state) => const AdminRequestsScreen(),
+        ),
+      ],
     ),
   ],
 );

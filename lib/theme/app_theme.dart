@@ -32,7 +32,10 @@ class AppTheme {
         outlineVariant: AppColors.outlineVariant,
       ),
       scaffoldBackgroundColor: AppColors.background,
-      textTheme: AppFonts.getTextTheme(),
+      textTheme: AppFonts.getTextTheme(ThemeData.light().textTheme),
+      extensions: const <ThemeExtension<dynamic>>[
+        AppGradientColors.light,
+      ],
     );
   }
 }

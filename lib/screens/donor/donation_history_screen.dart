@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart' hide ErrorWidget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../providers/async_providers.dart';
+import '../../providers/async_providers.dart' hide donorProfileProvider;
+import '../../providers/auth_provider.dart';
 import '../../providers/workflow_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/donor_home_app_bar.dart';
@@ -63,14 +64,18 @@ class DonationHistoryScreen extends ConsumerWidget {
   }
 }
 
-class _StatsGrid extends StatelessWidget {
+class _StatsGrid extends ConsumerWidget {
   final AsyncValue<Map<String, dynamic>> donationStatsAsync;
 
   const _StatsGrid({required this.donationStatsAsync});
 
+  static String _fmtDate(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final donorProfile = ref.watch(donorProfileProvider).value;
 
     return donationStatsAsync.when(
       loading: () => const LoadingWidget(message: 'Loading stats...'),
@@ -80,89 +85,128 @@ class _StatsGrid extends StatelessWidget {
         final totalDonations = stats['totalDonations'] ?? 0;
         final livesImpact = (totalDonations as int) * 3;
 
-        return Column(
-          children: [
-            Row(
+        final isEligible = donorProfile?.isEligible ?? true;
+        final nextEligibleDate = donorProfile?.nextEligibleDate;
+        final lastDonationDate = donorProfile?.lastDonationDate;
+
+        final eligibilityTitle = totalDonations == 0
+            ? 'No donations yet'
+            : isEligible
+            ? 'Ready Now'
+            : nextEligibleDate != null
+            ? _fmtDate(nextEligibleDate)
+            : 'Calculating...';
+
+        final eligibilityLabel = totalDonations == 0
+            ? 'Make your first donation'
+            : isEligible
+            ? 'Eligible today'
+            : 'Not yet eligible';
+
+        final progress = totalDonations == 0
+            ? 0.0
+            : isEligible
+            ? 1.0
+            : lastDonationDate != null
+            ? (DateTime.now().difference(lastDonationDate).inDays / 90.0).clamp(
+                0.0,
+                1.0,
+              )
+            : 0.0;
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final useVerticalStats = constraints.maxWidth < 360;
+
+            final totalDonationsCard = _StatCard(
+              title: 'TOTAL DONATIONS',
+              value: '$totalDonations',
+              subtitle: "You've potentially saved up to $livesImpact lives.",
+              icon: Icons.water_drop,
+              iconColor: AppColors.onPrimary,
+              iconBgColor: AppColors.primaryContainer,
+              accentColor: AppColors.primary,
+            );
+
+            final impactScoreCard = _StatCard(
+              title: 'IMPACT SCORE',
+              value: (totalDonations * 170).toStringAsFixed(0),
+              subtitle: 'Verified donor with high impact.',
+              icon: Icons.monitor_heart,
+              iconColor: AppColors.onTertiaryContainer,
+              iconBgColor: AppColors.tertiaryContainer,
+              accentColor: AppColors.tertiary,
+            );
+
+            return Column(
               children: [
-                Expanded(
-                  child: _StatCard(
-                    title: 'TOTAL DONATIONS',
-                    value: '$totalDonations',
-                    subtitle:
-                        "You've potentially saved up to $livesImpact lives.",
-                    icon: Icons.water_drop,
-                    iconColor: AppColors.onPrimary,
-                    iconBgColor: AppColors.primaryContainer,
-                    accentColor: AppColors.primary,
+                if (useVerticalStats) ...[
+                  totalDonationsCard,
+                  const SizedBox(height: 16),
+                  impactScoreCard,
+                ] else
+                  Row(
+                    children: [
+                      Expanded(child: totalDonationsCard),
+                      const SizedBox(width: 16),
+                      Expanded(child: impactScoreCard),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _StatCard(
-                    title: 'IMPACT SCORE',
-                    value: '${(totalDonations * 170).toStringAsFixed(0)}',
-                    subtitle: 'Verified donor with high impact.',
-                    icon: Icons.monitor_heart,
-                    iconColor: AppColors.onTertiaryContainer,
-                    iconBgColor: AppColors.tertiaryContainer,
-                    accentColor: AppColors.tertiary,
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Next Eligible Date',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        eligibilityTitle,
+                        style: textTheme.headlineMedium?.copyWith(
+                          color: AppColors.onBackground,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: AppColors.surfaceVariant.withOpacity(
+                            0.5,
+                          ),
+                          color: AppColors.primary,
+                          minHeight: 8,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        eligibilityLabel,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    'Next Eligible Date',
-                    style: textTheme.labelLarge?.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Ready Now',
-                    style: textTheme.headlineMedium?.copyWith(
-                      color: AppColors.onBackground,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: 0.8,
-                      backgroundColor: AppColors.surfaceVariant.withOpacity(
-                        0.5,
-                      ),
-                      color: AppColors.primary,
-                      minHeight: 8,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Eligible today',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            );
+          },
         );
       },
     );
@@ -249,6 +293,8 @@ class _StatCard extends StatelessWidget {
                         children: [
                           Text(
                             title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
                               color: AppColors.onSurfaceVariant,
                               letterSpacing: 1.2,
@@ -269,6 +315,8 @@ class _StatCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceVariant,
                   ),

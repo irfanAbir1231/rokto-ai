@@ -1,8 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_config.dart';
+import '../../models/hospital_profile.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/workflow_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/process_page_components.dart';
@@ -86,6 +89,12 @@ class _HospitalCreateRequestScreenState extends ConsumerState<HospitalCreateRequ
   void _publish() {
     if (!_formKey.currentState!.validate()) return;
     final nextId = 'REQ-${DateTime.now().millisecondsSinceEpoch}';
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final rawProfile = ref.read(hospitalProfileFirestoreProvider).value;
+    final profile = rawProfile == null
+        ? null
+        : HospitalProfile.fromMap(rawProfile['id'] as String? ?? '', rawProfile);
+    final hospitalName = profile?.hospitalName ?? '';
     final request = WorkflowRequest(
       id: nextId,
       patientName: _patientController.text.trim(),
@@ -95,6 +104,11 @@ class _HospitalCreateRequestScreenState extends ConsumerState<HospitalCreateRequ
       deadline: _deadlineController.text.trim(),
       ward: _wardController.text.trim(),
       notes: _notesController.text.trim(),
+      hospitalId: uid,
+      hospitalName: hospitalName,
+      isPublic: false,
+      createdBy: uid,
+      createdByRole: 'hospital',
     );
     ref.read(workflowProvider.notifier).publishRequest(request);
     context.push('/hospital/request-detail?id=$nextId');

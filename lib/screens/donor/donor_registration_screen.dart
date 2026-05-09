@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_config.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/workflow_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/validators/validators.dart';
+import '../../widgets/app_page_app_bar.dart';
 import '../../widgets/user_avatar.dart';
 
 class DonorRegistrationScreen extends ConsumerStatefulWidget {
@@ -23,7 +25,7 @@ class _DonorRegistrationScreenState
   late final TextEditingController _phoneController;
   late final TextEditingController _locationController;
   late final TextEditingController _ageController;
-  late final TextEditingController _lastDonationController;
+  DateTime? _lastDonationDate;
   late final TextEditingController _notesController;
   late String _bloodGroup;
   bool _available = true;
@@ -32,15 +34,21 @@ class _DonorRegistrationScreenState
   void initState() {
     super.initState();
     final existing = ref.read(workflowProvider).donorRegistration;
-    _nameController = TextEditingController(text: existing?.name ?? '');
+    final accountName = ref.read(userProfileProvider).value?.accountName;
+    _nameController = TextEditingController(
+      text: existing?.name ?? accountName ?? '',
+    );
     _phoneController = TextEditingController(text: existing?.phone ?? '');
     _locationController = TextEditingController(text: existing?.location ?? '');
     _ageController = TextEditingController(
       text: existing?.age.toString() ?? '',
     );
-    _lastDonationController = TextEditingController(
-      text: existing?.lastDonationDate ?? '',
-    );
+    final existingDateStr = existing?.lastDonationDate;
+    if (existingDateStr != null &&
+        existingDateStr.isNotEmpty &&
+        existingDateStr != 'Never') {
+      _lastDonationDate = DateTime.tryParse(existingDateStr);
+    }
     _notesController = TextEditingController(
       text: existing?.medicalNotes ?? '',
     );
@@ -54,7 +62,7 @@ class _DonorRegistrationScreenState
     _phoneController.dispose();
     _locationController.dispose();
     _ageController.dispose();
-    _lastDonationController.dispose();
+
     _notesController.dispose();
     super.dispose();
   }
@@ -65,22 +73,9 @@ class _DonorRegistrationScreenState
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
-        ),
-        title: Text(
-          isEditing ? 'Edit Donor Profile' : 'Register as Donor',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+      appBar: AppPageAppBar.back(
+        title: isEditing ? 'Edit Donor Profile' : 'Register as Donor',
+        onBack: () => context.canPop() ? context.pop() : context.go('/home'),
       ),
       body: Form(
         key: _formKey,
@@ -170,12 +165,7 @@ class _DonorRegistrationScreenState
                 validator: Validators.validateAge,
               ),
               const SizedBox(height: 14),
-              _textField(
-                controller: _lastDonationController,
-                label: 'Last donation date',
-                icon: Icons.calendar_today,
-                hintText: 'YYYY-MM-DD or Never',
-              ),
+              _buildDatePickerField(context),
               const SizedBox(height: 14),
               _textField(
                 controller: _notesController,
@@ -230,6 +220,37 @@ class _DonorRegistrationScreenState
     );
   }
 
+  String _isoDate(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Widget _buildDatePickerField(BuildContext context) {
+    final text = _lastDonationDate != null ? _isoDate(_lastDonationDate!) : '';
+    return GestureDetector(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: _lastDonationDate ??
+              DateTime.now().subtract(const Duration(days: 90)),
+          firstDate: DateTime(2000),
+          lastDate: DateTime.now(),
+        );
+        if (picked != null) setState(() => _lastDonationDate = picked);
+      },
+      child: AbsorbPointer(
+        child: TextFormField(
+          key: ValueKey(text),
+          initialValue: text,
+          decoration: _inputDecoration('Last donation date', Icons.calendar_today)
+              .copyWith(
+            hintText: 'Tap to select date',
+            suffixIcon: const Icon(Icons.date_range, color: AppColors.primary),
+          ),
+          validator: (_) => null,
+        ),
+      ),
+    );
+  }
+
   Widget _textField({
     required TextEditingController controller,
     required String label,
@@ -274,24 +295,41 @@ class _DonorRegistrationScreenState
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final wasEditing = ref.read(workflowProvider).isDonorRegistered;
+    final registration = DonorRegistration(
+      name: _nameController.text.trim(),
+      phone: _phoneController.text.trim(),
+      bloodGroup: _bloodGroup,
+      location: _locationController.text.trim(),
+      age: int.parse(_ageController.text.trim()),
+      lastDonationDate:
+          _lastDonationDate != null ? _isoDate(_lastDonationDate!) : '',
+      medicalNotes: _notesController.text.trim(),
+      available: _available,
+    );
 
-    ref
-        .read(workflowProvider.notifier)
-        .registerDonor(
-          DonorRegistration(
-            name: _nameController.text.trim(),
-            phone: _phoneController.text.trim(),
-            bloodGroup: _bloodGroup,
-            location: _locationController.text.trim(),
-            age: int.parse(_ageController.text.trim()),
-            lastDonationDate: _lastDonationController.text.trim(),
-            medicalNotes: _notesController.text.trim(),
-            available: _available,
-          ),
-        );
+    try {
+      await ref.read(donorServiceProvider).saveDonorProfile(
+            name: registration.name,
+            phone: registration.phone,
+            bloodGroup: registration.bloodGroup,
+            location: registration.location,
+            age: registration.age,
+            available: registration.available,
+            lastDonationDateStr:
+                _lastDonationDate != null ? _isoDate(_lastDonationDate!) : null,
+            medicalNotes: registration.medicalNotes,
+          );
+      ref.read(workflowProvider.notifier).registerDonor(registration);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save donor profile: $error')),
+      );
+      return;
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

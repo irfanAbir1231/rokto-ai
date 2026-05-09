@@ -7,6 +7,7 @@ import '../../providers/notification_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/workflow_provider.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/app_page_app_bar.dart';
 
 class NotificationCenterScreen extends ConsumerWidget {
   const NotificationCenterScreen({super.key});
@@ -19,21 +20,9 @@ class NotificationCenterScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/home'),
-        ),
-        title: const Text(
-          'Notifications',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+      appBar: AppPageAppBar.back(
+        title: 'Notifications',
+        onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         actions: [
           if (unreadCount > 0)
             TextButton(

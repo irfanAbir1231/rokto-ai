@@ -1,18 +1,56 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/hospital_profile.dart';
+import 'auth_provider.dart';
+import 'repository_providers.dart';
 import 'workflow_provider.dart';
 
 // Blood Requests Providers
 final bloodRequestsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
-      final workflow = ref.watch(workflowProvider);
-      return workflow.requests.map(_requestToJson).toList();
+      final repo = ref.watch(bloodRequestRepositoryProvider);
+      final requests = await repo.getBloodRequests();
+      return requests.map(_requestToJson).toList();
     });
 
 final bloodRequestByIdProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, String>((ref, requestId) async {
-      final workflow = ref.watch(workflowProvider);
-      return _requestToJson(workflow.requestById(requestId));
+      final repo = ref.watch(bloodRequestRepositoryProvider);
+      final request = await repo.getBloodRequestById(requestId);
+      return _requestToJson(request);
+    });
+
+/// Live hospital-scoped requests from Firestore. Empty when no auth user.
+final hospitalBloodRequestsProvider =
+    StreamProvider.autoDispose<List<WorkflowRequest>>((ref) {
+      final auth = ref.watch(authStateProvider).value;
+      if (auth == null) return Stream.value(const <WorkflowRequest>[]);
+      final repo = ref.watch(bloodRequestRepositoryProvider);
+      return repo.watchByHospital(auth.uid);
+    });
+
+/// Live patient-facing requests. If [hospitalId] non-null, filter to that
+/// hospital; else return public (free-text) requests.
+final patientBloodRequestsProvider = StreamProvider.autoDispose
+    .family<List<WorkflowRequest>, String?>((ref, hospitalId) {
+      final repo = ref.watch(bloodRequestRepositoryProvider);
+      return repo.watchForPatient(hospitalId);
+    });
+
+/// Debounced (300ms) hospital prefix-search for autocomplete.
+/// Empty query returns recent registered hospitals so the picker can show a list.
+final hospitalSearchProvider = FutureProvider.autoDispose
+    .family<List<HospitalProfile>, String>((ref, query) async {
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
+      if (query.trim().isNotEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+      if (disposed) return const <HospitalProfile>[];
+      final repo = ref.read(hospitalRepositoryProvider);
+      return repo.searchByName(query);
     });
 
 // Donor Providers
@@ -56,12 +94,18 @@ final hospitalProfileProvider =
 final hospitalInventoryProvider = FutureProvider.autoDispose<Map<String, int>>((
   ref,
 ) async {
-  return ref.watch(workflowProvider).inventory;
+  final auth = ref.watch(authStateProvider).value;
+  if (auth == null) return const <String, int>{};
+  final repo = ref.watch(hospitalRepositoryProvider);
+  return repo.getInventory(hospitalId: auth.uid);
 });
 
 final hospitalInventoryDetailsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
-      final inventory = ref.watch(workflowProvider).inventory;
+      final auth = ref.watch(authStateProvider).value;
+      if (auth == null) return const <Map<String, dynamic>>[];
+      final repo = ref.watch(hospitalRepositoryProvider);
+      final inventory = await repo.getInventory(hospitalId: auth.uid);
       return inventory.entries
           .map(
             (entry) => {
@@ -73,6 +117,22 @@ final hospitalInventoryDetailsProvider =
           )
           .toList();
     });
+
+final hospitalInventoryStreamProvider =
+    StreamProvider.autoDispose<Map<String, int>>((ref) {
+  final auth = ref.watch(authStateProvider).value;
+  if (auth == null) return Stream.value(const <String, int>{});
+  final repo = ref.watch(hospitalRepositoryProvider);
+  return repo.watchInventory(auth.uid);
+});
+
+final hospitalInventoryMovementsProvider =
+    StreamProvider.autoDispose<List<Map<String, dynamic>>>((ref) {
+  final auth = ref.watch(authStateProvider).value;
+  if (auth == null) return Stream.value(const <Map<String, dynamic>>[]);
+  final repo = ref.watch(hospitalRepositoryProvider);
+  return repo.watchInventoryMovements(auth.uid);
+});
 
 final hospitalStaffProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {

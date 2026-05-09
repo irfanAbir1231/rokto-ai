@@ -8,6 +8,13 @@ import 'repository_providers.dart';
 
 enum UserRole { donor, patient, hospital }
 
+extension UserRoleAuthorization on UserRole {
+  /// Placeholder for future server-authorized roles/custom claims.
+  bool get canAccessAdmin => false;
+
+  String get claimName => name;
+}
+
 class UserRoleNotifier extends Notifier<UserRole> {
   @override
   UserRole build() {

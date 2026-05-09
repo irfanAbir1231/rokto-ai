@@ -37,6 +37,11 @@ class WorkflowRequest {
     required this.notes,
     this.unitsSecured = 0,
     this.progress = RequestProgress.published,
+    this.hospitalId,
+    this.hospitalName = '',
+    this.isPublic = true,
+    this.createdBy,
+    this.createdByRole,
   });
 
   final String id;
@@ -49,6 +54,11 @@ class WorkflowRequest {
   final String notes;
   final int unitsSecured;
   final RequestProgress progress;
+  final String? hospitalId;
+  final String hospitalName;
+  final bool isPublic;
+  final String? createdBy;
+  final String? createdByRole;
 
   factory WorkflowRequest.fromJson(Map<String, dynamic> json) {
     return WorkflowRequest(
@@ -64,6 +74,11 @@ class WorkflowRequest {
       progress: RequestProgress.values.byName(
         json['progress'] as String? ?? RequestProgress.published.name,
       ),
+      hospitalId: json['hospitalId'] as String?,
+      hospitalName: json['hospitalName'] as String? ?? '',
+      isPublic: json['isPublic'] as bool? ?? true,
+      createdBy: json['createdBy'] as String?,
+      createdByRole: json['createdByRole'] as String?,
     );
   }
 
@@ -79,6 +94,11 @@ class WorkflowRequest {
       'notes': notes,
       'unitsSecured': unitsSecured,
       'progress': progress.name,
+      'hospitalId': hospitalId,
+      'hospitalName': hospitalName,
+      'isPublic': isPublic,
+      'createdBy': createdBy,
+      'createdByRole': createdByRole,
     };
   }
 
@@ -93,6 +113,11 @@ class WorkflowRequest {
     String? notes,
     int? unitsSecured,
     RequestProgress? progress,
+    String? hospitalId,
+    String? hospitalName,
+    bool? isPublic,
+    String? createdBy,
+    String? createdByRole,
   }) {
     return WorkflowRequest(
       id: id ?? this.id,
@@ -105,6 +130,11 @@ class WorkflowRequest {
       notes: notes ?? this.notes,
       unitsSecured: unitsSecured ?? this.unitsSecured,
       progress: progress ?? this.progress,
+      hospitalId: hospitalId ?? this.hospitalId,
+      hospitalName: hospitalName ?? this.hospitalName,
+      isPublic: isPublic ?? this.isPublic,
+      createdBy: createdBy ?? this.createdBy,
+      createdByRole: createdByRole ?? this.createdByRole,
     );
   }
 }
@@ -284,6 +314,7 @@ class WorkflowState {
     required this.hospitalProfile,
     this.donorRegistration,
     this.donorProgress = DonorProgress.available,
+    this.donorCommittedUnits = 1,
     this.broadcastCount = 0,
   });
 
@@ -340,6 +371,7 @@ class WorkflowState {
       donorProgress: DonorProgress.values.byName(
         json['donorProgress'] as String? ?? DonorProgress.available.name,
       ),
+      donorCommittedUnits: json['donorCommittedUnits'] as int? ?? 1,
       broadcastCount: json['broadcastCount'] as int? ?? 0,
     );
   }
@@ -352,6 +384,7 @@ class WorkflowState {
   final HospitalProfileDraft hospitalProfile;
   final DonorRegistration? donorRegistration;
   final DonorProgress donorProgress;
+  final int donorCommittedUnits;
   final int broadcastCount;
 
   Map<String, dynamic> toJson() {
@@ -366,6 +399,7 @@ class WorkflowState {
       'hospitalProfile': hospitalProfile.toJson(),
       'donorRegistration': donorRegistration?.toJson(),
       'donorProgress': donorProgress.name,
+      'donorCommittedUnits': donorCommittedUnits,
       'broadcastCount': broadcastCount,
     };
   }
@@ -450,6 +484,7 @@ class WorkflowState {
     HospitalProfileDraft? hospitalProfile,
     DonorRegistration? donorRegistration,
     DonorProgress? donorProgress,
+    int? donorCommittedUnits,
     int? broadcastCount,
   }) {
     return WorkflowState(
@@ -461,6 +496,7 @@ class WorkflowState {
       hospitalProfile: hospitalProfile ?? this.hospitalProfile,
       donorRegistration: donorRegistration ?? this.donorRegistration,
       donorProgress: donorProgress ?? this.donorProgress,
+      donorCommittedUnits: donorCommittedUnits ?? this.donorCommittedUnits,
       broadcastCount: broadcastCount ?? this.broadcastCount,
     );
   }
@@ -479,19 +515,45 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
     state = state.copyWith(
       activeRequestId: requestId,
       donorProgress: _donorProgressForRequest(request),
+      donorCommittedUnits: 1,
+    );
+    _persist();
+  }
+
+  void cacheRequest(WorkflowRequest request) {
+    final requests = [
+      request,
+      ...state.requests.where((item) => item.id != request.id),
+    ];
+    state = state.copyWith(
+      requests: requests,
+      activeRequestId: request.id,
+      donorProgress: _donorProgressForRequest(request),
+      donorCommittedUnits: 1,
     );
     _persist();
   }
 
   void publishRequest(WorkflowRequest request) {
+    final published = request.copyWith(progress: RequestProgress.published);
     state = state.copyWith(
       activeRequestId: request.id,
-      requests: [
-        request.copyWith(progress: RequestProgress.published),
-        ...state.requests,
-      ],
+      requests: [published, ...state.requests],
       donorProgress: DonorProgress.available,
+      donorCommittedUnits: 1,
     );
+    unawaited(
+      ref
+          .read(bloodRequestRepositoryProvider)
+          .createBloodRequest(published)
+          .catchError((Object e) {
+        AppLogger.error(
+          'Firestore createBloodRequest failed: $e',
+          tag: 'Workflow',
+        );
+      }),
+    );
+    // Notify hospital and patient, but only available donors
     ref
         .read(notificationProvider.notifier)
         .add(
@@ -503,15 +565,19 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
           requestId: request.id,
           route: '/home/request-details',
         );
-    unawaited(
-      BackendNotificationService.sendDonorNotification(
-        requestId: request.id,
-        title: '${request.bloodGroup} blood request published',
-        body:
-            '${request.patientName} needs ${request.unitsNeeded} unit${request.unitsNeeded == 1 ? '' : 's'} at ${request.ward}.',
-        type: AppNotificationType.requestPublished,
-      ),
-    );
+    // Only push-notify donors who are currently available
+    final isDonorAvailable = state.donorRegistration?.available ?? true;
+    if (isDonorAvailable) {
+      unawaited(
+        BackendNotificationService.sendDonorNotification(
+          requestId: request.id,
+          title: '${request.bloodGroup} blood request published',
+          body:
+              '${request.patientName} needs ${request.unitsNeeded} unit${request.unitsNeeded == 1 ? '' : 's'} at ${request.ward}.',
+          type: AppNotificationType.requestPublished,
+        ),
+      );
+    }
     _persist();
   }
 
@@ -519,39 +585,63 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
     final request = state.activeRequest;
     _updateActiveRequest(progress: RequestProgress.notified);
     state = state.copyWith(broadcastCount: state.broadcastCount + 1);
-    ref
-        .read(notificationProvider.notifier)
-        .add(
+    // In-app: only go to available donors
+    final isDonorAvailable = state.donorRegistration?.available ?? true;
+    if (isDonorAvailable) {
+      ref
+          .read(notificationProvider.notifier)
+          .add(
+            title: 'Emergency donor broadcast sent',
+            body:
+                '${request.urgency} ${request.bloodGroup} alert sent for ${request.ward}.',
+            audiences: const [UserRole.donor, UserRole.hospital],
+            type: AppNotificationType.donorBroadcast,
+            requestId: request.id,
+            route: '/home/request-details',
+          );
+      unawaited(
+        BackendNotificationService.sendDonorNotification(
+          requestId: request.id,
           title: 'Emergency donor broadcast sent',
           body:
-              '${request.urgency} ${request.bloodGroup} alert sent for ${request.ward}.',
-          audiences: const [UserRole.donor, UserRole.hospital],
+              '${request.urgency} ${request.bloodGroup} alert for ${request.ward}.',
           type: AppNotificationType.donorBroadcast,
-          requestId: request.id,
-          route: '/home/request-details',
-        );
-    unawaited(
-      BackendNotificationService.sendDonorNotification(
-        requestId: request.id,
-        title: 'Emergency donor broadcast sent',
-        body:
-            '${request.urgency} ${request.bloodGroup} alert for ${request.ward}.',
-        type: AppNotificationType.donorBroadcast,
-      ),
-    );
+        ),
+      );
+    } else {
+      // Hospital still gets the broadcast notification
+      ref
+          .read(notificationProvider.notifier)
+          .add(
+            title: 'Donor broadcast sent',
+            body:
+                '${request.urgency} ${request.bloodGroup} alert for ${request.ward}.',
+            audiences: const [UserRole.hospital],
+            type: AppNotificationType.donorBroadcast,
+            requestId: request.id,
+            route: '/hospital/request-detail?id=${request.id}',
+          );
+    }
     _persist();
   }
 
-  void acceptDonation() {
+  void acceptDonation({int committedUnits = 1}) {
     if (state.donorProgress.index >= DonorProgress.accepted.index) return;
     if (state.requestProgress.index > RequestProgress.notified.index) return;
     final request = state.activeRequest;
+    final remainingUnits = (request.unitsNeeded - request.unitsSecured)
+        .clamp(1, request.unitsNeeded)
+        .toInt();
+    final acceptedUnits = committedUnits.clamp(1, remainingUnits).toInt();
     _updateActiveRequest(progress: RequestProgress.accepted);
-    state = state.copyWith(donorProgress: DonorProgress.accepted);
+    state = state.copyWith(
+      donorProgress: DonorProgress.accepted,
+      donorCommittedUnits: acceptedUnits,
+    );
     _addNotificationAndPush(
       title: 'Donor accepted ${request.id}',
       body:
-          '${state.donorRegistration?.name ?? 'A donor'} accepted the ${request.bloodGroup} request.',
+          '${state.donorRegistration?.name ?? 'A donor'} accepted $acceptedUnits unit${acceptedUnits == 1 ? '' : 's'} for the ${request.bloodGroup} request.',
       audiences: const [UserRole.hospital, UserRole.patient],
       type: AppNotificationType.donorAccepted,
       requestId: request.id,
@@ -604,11 +694,7 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
       title: 'Screening not approved',
       body:
           'Hospital staff marked screening failed for ${request.id}. A new donor may be needed.',
-      audiences: const [
-        UserRole.donor,
-        UserRole.patient,
-        UserRole.hospital,
-      ],
+      audiences: const [UserRole.donor, UserRole.patient, UserRole.hospital],
       type: AppNotificationType.screeningFailed,
       requestId: request.id,
       route: '/donor/completion',
@@ -624,7 +710,10 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
     }
     if (state.requestProgress != RequestProgress.screeningPassed) return;
     final request = state.activeRequest;
-    final securedUnits = (request.unitsSecured + 1)
+    final collectedUnits = state.donorCommittedUnits
+        .clamp(1, request.unitsNeeded)
+        .toInt();
+    final securedUnits = (request.unitsSecured + collectedUnits)
         .clamp(0, request.unitsNeeded)
         .toInt();
     _updateActiveRequest(
@@ -635,12 +724,8 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
     _addNotificationAndPush(
       title: 'Blood unit collected',
       body:
-          '1 unit of ${request.bloodGroup} blood was collected for ${request.id}.',
-      audiences: const [
-        UserRole.donor,
-        UserRole.patient,
-        UserRole.hospital,
-      ],
+          '$collectedUnits unit${collectedUnits == 1 ? '' : 's'} of ${request.bloodGroup} blood ${collectedUnits == 1 ? 'was' : 'were'} collected for ${request.id}.',
+      audiences: const [UserRole.donor, UserRole.patient, UserRole.hospital],
       type: AppNotificationType.unitCollected,
       requestId: request.id,
       route: '/donor/history-detail',
@@ -649,7 +734,7 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
       InventoryMovement(
         bloodGroup: request.bloodGroup,
         type: 'Collected from donor',
-        units: 1,
+        units: collectedUnits,
         reason: 'Linked collection for ${request.id}',
         linkedRequestId: request.id,
       ),
@@ -677,6 +762,22 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
         ),
         ...state.inventoryMovements,
       ],
+    );
+    unawaited(
+      ref.read(hospitalRepositoryProvider).updateInventoryMovement(
+        InventoryMovement(
+          bloodGroup: request.bloodGroup,
+          type: 'Issued to patient',
+          units: -request.unitsNeeded,
+          reason: 'Issued for transfusion',
+          linkedRequestId: request.id,
+        ).toJson(),
+      ).catchError((Object e) {
+        AppLogger.error(
+          'Firestore inventory movement failed: $e',
+          tag: 'Workflow',
+        );
+      }),
     );
     _addNotificationAndPush(
       title: 'Blood issued to patient',
@@ -711,11 +812,7 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
     _addNotificationAndPush(
       title: 'Request closed',
       body: '${request.id} has been closed.',
-      audiences: const [
-        UserRole.donor,
-        UserRole.patient,
-        UserRole.hospital,
-      ],
+      audiences: const [UserRole.donor, UserRole.patient, UserRole.hospital],
       type: AppNotificationType.requestClosed,
       requestId: request.id,
       route: '/history',
@@ -744,6 +841,17 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
           requestId: movement.linkedRequestId,
           route: '/history',
         );
+    unawaited(
+      ref
+          .read(hospitalRepositoryProvider)
+          .updateInventoryMovement(movement.toJson())
+          .catchError((Object e) {
+        AppLogger.error(
+          'Firestore inventory movement failed: $e',
+          tag: 'Workflow',
+        );
+      }),
+    );
     _persist();
   }
 
@@ -772,11 +880,26 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
   }
 
   void _updateActiveRequest({RequestProgress? progress, int? unitsSecured}) {
+    WorkflowRequest? changed;
     final updated = state.requests.map((request) {
       if (request.id != state.activeRequestId) return request;
-      return request.copyWith(progress: progress, unitsSecured: unitsSecured);
+      changed = request.copyWith(progress: progress, unitsSecured: unitsSecured);
+      return changed!;
     }).toList();
     state = state.copyWith(requests: updated);
+    if (changed != null) {
+      unawaited(
+        ref
+            .read(bloodRequestRepositoryProvider)
+            .updateBloodRequest(changed!.id, changed!.toJson())
+            .catchError((Object e) {
+          AppLogger.error(
+            'Firestore updateBloodRequest failed: $e',
+            tag: 'Workflow',
+          );
+        }),
+      );
+    }
   }
 
   DonorProgress _donorProgressForRequest(WorkflowRequest request) {
@@ -803,14 +926,16 @@ class WorkflowNotifier extends Notifier<WorkflowState> {
     required String requestId,
     required String route,
   }) {
-    final notificationId = ref.read(notificationProvider.notifier).add(
-      title: title,
-      body: body,
-      audiences: audiences,
-      type: type,
-      requestId: requestId,
-      route: route,
-    );
+    final notificationId = ref
+        .read(notificationProvider.notifier)
+        .add(
+          title: title,
+          body: body,
+          audiences: audiences,
+          type: type,
+          requestId: requestId,
+          route: route,
+        );
     unawaited(
       BackendNotificationService.sendWorkflowNotification(
         notificationId: notificationId,

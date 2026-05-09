@@ -15,10 +15,21 @@ class BackendNotificationService {
     return Uri.parse('${AppConfig.notificationBackendUrl}$path');
   }
 
+  static bool get _isConfigured =>
+      AppConfig.notificationBackendUrl.trim().isNotEmpty;
+
   static Future<void> registerDeviceToken({
     required String token,
     required UserRole role,
   }) async {
+    if (!_isConfigured) {
+      AppLogger.info(
+        'Notification backend is not configured; skipping token registration',
+        tag: 'BackendNotifications',
+      );
+      return;
+    }
+
     try {
       final response = await http
           .post(
@@ -60,6 +71,14 @@ class BackendNotificationService {
     required AppNotificationType type,
     String route = '/home/request-details',
   }) async {
+    if (!_isConfigured) {
+      AppLogger.info(
+        'Notification backend is not configured; skipping donor notification',
+        tag: 'BackendNotifications',
+      );
+      return;
+    }
+
     try {
       final response = await http
           .post(
@@ -115,6 +134,14 @@ class BackendNotificationService {
     required AppNotificationType type,
     String route = '/notifications',
   }) async {
+    if (!_isConfigured) {
+      AppLogger.info(
+        'Notification backend is not configured; skipping workflow notification',
+        tag: 'BackendNotifications',
+      );
+      return;
+    }
+
     try {
       final response = await http
           .post(

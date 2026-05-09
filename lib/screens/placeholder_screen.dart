@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/navigation_provider.dart';
+import '../widgets/app_page_app_bar.dart';
 
 class PlaceholderScreen extends ConsumerWidget {
   final String title;
@@ -10,15 +10,7 @@ class PlaceholderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: () {
-            ref.read(rootScaffoldKeyProvider).currentState?.openDrawer();
-          },
-        ),
-      ),
+      appBar: AppPageAppBar.drawer(title: title),
       body: Center(child: Text('$title Screen Placeholder')),
     );
   }

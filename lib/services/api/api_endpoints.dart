@@ -38,9 +38,25 @@ class ApiEndpoints {
   static const String patientDetail = '/patients/{id}';
   static const String patientRequests = '/patients/{id}/requests';
 
+  // Hospital registration endpoint
+  static const String registerHospital = '/hospitals/register';
+
   // Donation endpoints
   static const String donations = '/donations';
   static const String donationHistory = '/donations/history';
+
+  // Thalassemia / Recurring Donation endpoints
+  static const String recurringRequests = '/thalassemia/requests';
+  static const String recurringRequestDetail = '/thalassemia/requests/{id}';
+  static const String recurringRequestsByPatient =
+      '/thalassemia/patients/{patientId}/requests';
+  static const String joinGroup =
+      '/thalassemia/requests/{requestId}/commitments';
+  static const String leaveGroup =
+      '/thalassemia/requests/{requestId}/commitments/{donorId}';
+  static const String groupSchedule =
+      '/thalassemia/requests/{requestId}/schedule';
+  static const String donorCommitments = '/thalassemia/donors/{donorId}/commitments';
 
   static String replacePath(String path, Map<String, String> params) {
     String result = path;

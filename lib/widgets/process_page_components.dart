@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_colors.dart';
+import 'app_page_app_bar.dart';
 import 'user_avatar.dart';
 
 class ProcessScaffold extends StatelessWidget {
@@ -24,21 +25,9 @@ class ProcessScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+      appBar: AppPageAppBar.back(
+        title: title,
+        onBack: () => context.canPop() ? context.pop() : context.go('/home'),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 20, 20, bottomAction == null ? 32 : 112),

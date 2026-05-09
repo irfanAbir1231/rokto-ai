@@ -1,23 +1,100 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../providers/filter_providers.dart';
 import '../../providers/workflow_provider.dart';
+import '../../services/donor/donor_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/donor_home_app_bar.dart';
 import '../../widgets/state_widgets.dart';
 
-class RequestsListScreen extends ConsumerWidget {
+class RequestsListScreen extends ConsumerStatefulWidget {
   const RequestsListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RequestsListScreen> createState() => _RequestsListScreenState();
+}
+
+class _RequestsListScreenState extends ConsumerState<RequestsListScreen> {
+  late final TextEditingController _searchController;
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = ref.read(donorRequestSearchProvider);
+    _searchController = TextEditingController(text: initial);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(
+      const Duration(milliseconds: 300),
+      () =>
+          ref.read(donorRequestSearchProvider.notifier).set(value.trim()),
+    );
+  }
+
+  static void _showRequestMap(BuildContext context, WorkflowRequest request) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => _RequestMapSheet(request: request),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final workflow = ref.watch(workflowProvider);
     final request = workflow.activeRequest;
     final donorBloodGroup = workflow.donorRegistration?.bloodGroup;
+    final searchQuery = ref.watch(donorRequestSearchProvider);
+    final filterMode = ref.watch(donorRequestFilterProvider);
 
     if (workflow.donorAccepted || workflow.donationComplete) {
       return _CurrentDonationScreen(workflow: workflow, request: request);
     }
+
+    bool matchesFilter(WorkflowRequest item) {
+      if (searchQuery.isNotEmpty) {
+        final q = searchQuery.toLowerCase();
+        final hay = '${item.ward} ${item.patientName} ${item.bloodGroup}'
+            .toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
+      switch (filterMode) {
+        case DonorRequestFilterMode.all:
+        case DonorRequestFilterMode.near:
+          return true;
+        case DonorRequestFilterMode.myBloodGroup:
+          if (donorBloodGroup == null) return false;
+          return DonorService.compatibleDonorGroupsFor(item.bloodGroup)
+              .contains(donorBloodGroup);
+        case DonorRequestFilterMode.urgent:
+          final u = item.urgency.toLowerCase();
+          return u.contains('critical') || u.contains('urgent');
+      }
+    }
+
+    final filtered = workflow.requests.where(matchesFilter).toList();
+    final standardFiltered = filtered
+        .where((item) => item.id != workflow.activeRequestId)
+        .toList();
+    final filtersActive = searchQuery.isNotEmpty ||
+        filterMode != DonorRequestFilterMode.all;
 
     return Scaffold(
       appBar: const DonorHomeAppBar(),
@@ -26,7 +103,6 @@ class RequestsListScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
             Text(
               'Active Requests',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
@@ -49,14 +125,31 @@ class RequestsListScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: AppColors.outlineVariant.withOpacity(0.4)),
+                border: Border.all(
+                    color: AppColors.outlineVariant.withOpacity(0.4)),
               ),
-              child: const TextField(
+              child: TextField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
                 decoration: InputDecoration(
-                  icon: Icon(Icons.search, color: AppColors.onSurfaceVariant),
+                  icon: const Icon(Icons.search,
+                      color: AppColors.onSurfaceVariant),
                   hintText: 'Search by hospital, location or patient...',
                   border: InputBorder.none,
-                  hintStyle: TextStyle(color: AppColors.onSurfaceVariant),
+                  hintStyle:
+                      const TextStyle(color: AppColors.onSurfaceVariant),
+                  suffixIcon: searchQuery.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            _debounce?.cancel();
+                            ref
+                                .read(donorRequestSearchProvider.notifier)
+                                .set('');
+                          },
+                        ),
                 ),
               ),
             ),
@@ -67,36 +160,73 @@ class RequestsListScreen extends ConsumerWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildFilterChip(
-                    context,
-                    label: 'All Requests',
-                    icon: Icons.tune,
-                    isSelected: true,
+                  GestureDetector(
+                    onTap: () => ref
+                        .read(donorRequestFilterProvider.notifier)
+                        .set(DonorRequestFilterMode.all),
+                    child: _buildFilterChip(
+                      context,
+                      label: 'All Requests',
+                      icon: Icons.tune,
+                      isSelected: filterMode == DonorRequestFilterMode.all,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildFilterChip(
-                    context,
-                    label: donorBloodGroup == null
-                        ? 'My Blood Group'
-                        : '$donorBloodGroup Group',
-                    icon: Icons.bloodtype,
-                    iconColor: AppColors.primary,
+                  GestureDetector(
+                    onTap: () => ref
+                        .read(donorRequestFilterProvider.notifier)
+                        .set(DonorRequestFilterMode.myBloodGroup),
+                    child: _buildFilterChip(
+                      context,
+                      label: donorBloodGroup == null
+                          ? 'My Blood Group'
+                          : '$donorBloodGroup Group',
+                      icon: Icons.bloodtype,
+                      iconColor: AppColors.primary,
+                      isSelected:
+                          filterMode == DonorRequestFilterMode.myBloodGroup,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildFilterChip(
-                    context,
-                    label: 'Under 5km',
-                    icon: Icons.near_me,
-                    iconColor: AppColors.tertiary,
+                  GestureDetector(
+                    onTap: () => ref
+                        .read(donorRequestFilterProvider.notifier)
+                        .set(DonorRequestFilterMode.near),
+                    child: _buildFilterChip(
+                      context,
+                      label: 'Under 5km',
+                      icon: Icons.near_me,
+                      iconColor: AppColors.tertiary,
+                      isSelected: filterMode == DonorRequestFilterMode.near,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  _buildFilterChip(
-                    context,
-                    label: 'Urgent Only',
-                    icon: Icons.emergency,
-                    backgroundColor: AppColors.errorContainer.withOpacity(0.3),
-                    textColor: AppColors.onErrorContainer,
+                  GestureDetector(
+                    onTap: () => ref
+                        .read(donorRequestFilterProvider.notifier)
+                        .set(DonorRequestFilterMode.urgent),
+                    child: _buildFilterChip(
+                      context,
+                      label: 'Urgent Only',
+                      icon: Icons.emergency,
+                      backgroundColor:
+                          AppColors.errorContainer.withOpacity(0.3),
+                      textColor: AppColors.onErrorContainer,
+                      isSelected: filterMode == DonorRequestFilterMode.urgent,
+                    ),
                   ),
+                  if (filtersActive) ...[
+                    const SizedBox(width: 12),
+                    TextButton.icon(
+                      onPressed: () {
+                        _searchController.clear();
+                        _debounce?.cancel();
+                        resetDonorRequestFilters(ref);
+                      },
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Reset'),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -104,43 +234,74 @@ class RequestsListScreen extends ConsumerWidget {
 
             if (workflow.requests.isEmpty)
               const EmptyStateWidget(
-                title: 'No Active Requests',
+                title: 'No requests found',
                 message: 'Patient and hospital requests will appear here.',
                 icon: Icons.bloodtype_outlined,
               )
+            else if (filtered.isEmpty)
+              EmptyStateWidget(
+                title: 'No matches',
+                message:
+                    'No requests match your filters. Reset to see all.',
+                icon: Icons.search_off,
+                actionLabel: 'Reset filters',
+                onAction: () {
+                  _searchController.clear();
+                  _debounce?.cancel();
+                  resetDonorRequestFilters(ref);
+                },
+              )
             else ...[
-              _FeaturedUrgentCard(
-                request: request,
-                isDonorRegistered: workflow.isDonorRegistered,
-              ),
-              const SizedBox(height: 16),
+              if (filtered.contains(request)) ...[
+                _FeaturedUrgentCard(
+                  request: request,
+                  donorBloodGroup: donorBloodGroup,
+                  isDonorRegistered: workflow.isDonorRegistered,
+                  onMapTap: () => _showRequestMap(context, request),
+                ),
+                const SizedBox(height: 16),
+              ],
             ],
 
             // Map Context Card
-            _MapContextCard(requestCount: workflow.requests.length),
+            _MapContextCard(requestCount: filtered.length),
             const SizedBox(height: 16),
 
             // Standard Request Cards
-            for (final item in workflow.requests
-                .where((item) => item.id != workflow.activeRequestId)) ...[
+            for (final item in standardFiltered) ...[
               _StandardRequestCard(
-                hospitalName: item.ward.isEmpty ? 'Request location' : item.ward,
+                hospitalName:
+                    item.ward.isEmpty ? 'Request location' : item.ward,
                 bloodType: item.bloodGroup,
-                matchScore: donorBloodGroup == item.bloodGroup ? '100%' : 'Eligible',
+                compatibilityLabel:
+                    _compatibilityLabel(donorBloodGroup, item.bloodGroup),
                 requirement:
                     '${item.unitsNeeded} Unit${item.unitsNeeded == 1 ? '' : 's'} Needed',
                 distance: item.urgency,
                 time: item.deadline,
                 isDonorRegistered: workflow.isDonorRegistered,
+                onMapTap: () => _showRequestMap(context, item),
               ),
               const SizedBox(height: 16),
             ],
 
-            const SizedBox(height: 100), // Space for bottom nav
+            const SizedBox(height: 100),
           ],
         ),
       ),
     );
+  }
+
+  String _compatibilityLabel(String? donorBloodGroup, String requestBloodGroup) {
+    if (donorBloodGroup == null) return 'Register donor profile';
+    final compatibleGroups =
+        DonorService.compatibleDonorGroupsFor(requestBloodGroup);
+    if (!compatibleGroups.contains(donorBloodGroup)) {
+      return 'Not compatible';
+    }
+    return donorBloodGroup == requestBloodGroup
+        ? 'Exact blood group'
+        : 'Compatible blood group';
   }
 
   Widget _buildFilterChip(
@@ -200,6 +361,127 @@ class RequestsListScreen extends ConsumerWidget {
   }
 }
 
+class _RequestMapSheet extends StatelessWidget {
+  const _RequestMapSheet({required this.request});
+  final WorkflowRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 20,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            height: 200,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: AppColors.outlineVariant.withOpacity(0.4)),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryContainer.withOpacity(0.5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.location_on,
+                      color: AppColors.primary, size: 40),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    request.ward.isEmpty
+                        ? 'Location unavailable'
+                        : request.ward,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Tap below to view on Google Maps',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '${request.bloodGroup} · ${request.patientName}',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: AppColors.onSurface,
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${request.unitsNeeded} unit${request.unitsNeeded == 1 ? '' : 's'} needed · ${request.deadline}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () async {
+                final query = Uri.encodeComponent(
+                  request.ward.isEmpty ? 'blood donation' : request.ward,
+                );
+                final url = Uri.parse(
+                  'https://www.google.com/maps/search/?api=1&query=$query',
+                );
+                if (await canLaunchUrl(url)) {
+                  await launchUrl(url, mode: LaunchMode.externalApplication);
+                }
+              },
+              icon: const Icon(Icons.map),
+              label: const Text('Open in Google Maps'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CurrentDonationScreen extends StatelessWidget {
   const _CurrentDonationScreen({
     required this.workflow,
@@ -241,7 +523,8 @@ class _CurrentDonationScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.primaryContainer.withOpacity(0.5)),
+                border: Border.all(
+                    color: AppColors.primaryContainer.withOpacity(0.5)),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primary.withOpacity(0.06),
@@ -281,7 +564,10 @@ class _CurrentDonationScreen extends StatelessWidget {
                           children: [
                             Text(
                               request.id,
-                              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelLarge
+                                  ?.copyWith(
                                     color: AppColors.primary,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -289,7 +575,10 @@ class _CurrentDonationScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               request.patientName,
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
                                     color: AppColors.onSurface,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -297,7 +586,10 @@ class _CurrentDonationScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               request.ward,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
                                     color: AppColors.onSurfaceVariant,
                                   ),
                             ),
@@ -325,7 +617,8 @@ class _CurrentDonationScreen extends StatelessWidget {
                       ),
                       _StatusChip(
                         icon: Icons.water_drop,
-                        label: '${request.unitsSecured}/${request.unitsNeeded} units secured',
+                        label:
+                            '${request.unitsSecured}/${request.unitsNeeded} units secured',
                       ),
                       _StatusChip(
                         icon: Icons.schedule,
@@ -376,7 +669,8 @@ class _CurrentDonationScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.primary),
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -465,10 +759,7 @@ class _DonationAction {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({
-    required this.icon,
-    required this.label,
-  });
+  const _StatusChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -503,14 +794,25 @@ class _StatusChip extends StatelessWidget {
 class _FeaturedUrgentCard extends StatelessWidget {
   const _FeaturedUrgentCard({
     required this.request,
+    required this.donorBloodGroup,
     required this.isDonorRegistered,
+    required this.onMapTap,
   });
 
   final WorkflowRequest request;
+  final String? donorBloodGroup;
   final bool isDonorRegistered;
+  final VoidCallback onMapTap;
 
   @override
   Widget build(BuildContext context) {
+    final compatibilityLabel = _compatibilityLabel;
+    final compatibilityIcon = _isCompatible
+        ? Icons.check_circle
+        : Icons.info_outline;
+    final compatibilityColor =
+        _isCompatible ? AppColors.tertiary : AppColors.onSurfaceVariant;
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
@@ -527,7 +829,6 @@ class _FeaturedUrgentCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Urgency background glow
           Positioned(
             top: -50,
             right: -50,
@@ -549,7 +850,6 @@ class _FeaturedUrgentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Card Header
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -569,7 +869,7 @@ class _FeaturedUrgentCard extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                            request.bloodGroup,
+                          request.bloodGroup,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 24,
@@ -616,7 +916,8 @@ class _FeaturedUrgentCard extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(Icons.schedule,
-                                      size: 14, color: AppColors.onSurfaceVariant),
+                                      size: 14,
+                                      color: AppColors.onSurfaceVariant),
                                   const SizedBox(width: 4),
                                   Text(
                                     '2 hrs left',
@@ -654,7 +955,6 @@ class _FeaturedUrgentCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    // Match Score Badge (Desktop-like)
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
@@ -667,39 +967,37 @@ class _FeaturedUrgentCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '98',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineSmall
-                                      ?.copyWith(
-                                        color: AppColors.tertiary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                                TextSpan(
-                                  text: '%',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(
-                                        color: AppColors.tertiary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                              ],
+                          Icon(
+                            compatibilityIcon,
+                            color: compatibilityColor,
+                            size: 22,
+                          ),
+                          const SizedBox(height: 4),
+                          SizedBox(
+                            width: 96,
+                            child: Text(
+                              compatibilityLabel,
+                              textAlign: TextAlign.end,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                    color: compatibilityColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
                           ),
                           Text(
-                            'Match Score',
-                            style:
-                                Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: AppColors.onSurfaceVariant,
-                                      fontSize: 10,
-                                    ),
+                            'Compatibility',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                  fontSize: 10,
+                                ),
                           ),
                         ],
                       ),
@@ -707,7 +1005,6 @@ class _FeaturedUrgentCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                // Key Details Row
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
@@ -732,7 +1029,8 @@ class _FeaturedUrgentCard extends StatelessWidget {
                       _buildDetailItem(
                         context,
                         label: 'Requirement',
-                        value: '${request.unitsNeeded} Unit${request.unitsNeeded == 1 ? '' : 's'}',
+                        value:
+                            '${request.unitsNeeded} Unit${request.unitsNeeded == 1 ? '' : 's'}',
                         icon: Icons.water_drop,
                         iconColor: AppColors.primary,
                       ),
@@ -747,26 +1045,40 @@ class _FeaturedUrgentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                // Action Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () => context.push(
-                      isDonorRegistered ? '/home/request-details' : '/donor/register',
-                    ),
-                    icon: const Icon(Icons.favorite, size: 20),
-                    label: const Text('Respond to Urgent Request'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => context.push(
+                          isDonorRegistered
+                              ? '/home/request-details'
+                              : '/donor/register',
+                        ),
+                        icon: const Icon(Icons.favorite, size: 20),
+                        label: const Text('Respond to Request'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.onPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 8,
+                          shadowColor: AppColors.primary.withOpacity(0.4),
+                        ),
                       ),
-                      elevation: 8,
-                      shadowColor: AppColors.primary.withOpacity(0.4),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    IconButton.filled(
+                      onPressed: onMapTap,
+                      icon: const Icon(Icons.map),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.surfaceContainerHigh,
+                        foregroundColor: AppColors.primary,
+                        minimumSize: const Size(52, 52),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -774,6 +1086,20 @@ class _FeaturedUrgentCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  bool get _isCompatible {
+    if (donorBloodGroup == null) return false;
+    return DonorService.compatibleDonorGroupsFor(request.bloodGroup)
+        .contains(donorBloodGroup);
+  }
+
+  String get _compatibilityLabel {
+    if (donorBloodGroup == null) return 'Register donor';
+    if (!_isCompatible) return 'Not compatible';
+    return donorBloodGroup == request.bloodGroup
+        ? 'Exact blood group'
+        : 'Compatible';
   }
 
   Widget _buildDetailItem(
@@ -881,22 +1207,24 @@ class _MapContextCard extends StatelessWidget {
 class _StandardRequestCard extends StatelessWidget {
   final String hospitalName;
   final String bloodType;
-  final String matchScore;
+  final String compatibilityLabel;
   final String requirement;
   final String distance;
   final String time;
   final bool isDonorRegistered;
+  final VoidCallback onMapTap;
   final Color? bloodTypeBgColor;
   final Color? bloodTypeTextColor;
 
   const _StandardRequestCard({
     required this.hospitalName,
     required this.bloodType,
-    required this.matchScore,
+    required this.compatibilityLabel,
     required this.requirement,
     required this.distance,
     required this.time,
     required this.isDonorRegistered,
+    required this.onMapTap,
     this.bloodTypeBgColor,
     this.bloodTypeTextColor,
   });
@@ -938,8 +1266,12 @@ class _StandardRequestCard extends StatelessWidget {
                       child: Center(
                         child: Text(
                           bloodType,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                color: bloodTypeTextColor ?? AppColors.onPrimaryContainer,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                color: bloodTypeTextColor ??
+                                    AppColors.onPrimaryContainer,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                               ),
@@ -953,7 +1285,10 @@ class _StandardRequestCard extends StatelessWidget {
                         children: [
                           Text(
                             hospitalName,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
                                   color: AppColors.onSurface,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
@@ -962,7 +1297,10 @@ class _StandardRequestCard extends StatelessWidget {
                           ),
                           Text(
                             time,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
                                   color: AppColors.onSurfaceVariant,
                                 ),
                           ),
@@ -973,13 +1311,14 @@ class _StandardRequestCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  '$matchScore Match',
+                  compatibilityLabel,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: AppColors.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -1016,25 +1355,42 @@ class _StandardRequestCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => context.push(
-                isDonorRegistered ? '/home/request-details' : '/donor/register',
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => context.push(
+                    isDonorRegistered
+                        ? '/home/request-details'
+                        : '/donor/register',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Review Details',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
-              child: const Text(
-                'Review Details',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: onMapTap,
+                icon: const Icon(Icons.map_outlined),
+                color: AppColors.primary,
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primaryContainer.withOpacity(0.3),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/app_config.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/app_page_app_bar.dart';
+import '../../widgets/state_widgets.dart' hide ErrorWidget;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/navigation_provider.dart';
+import '../../providers/async_providers.dart';
+import '../../providers/filter_providers.dart';
 import '../../providers/workflow_provider.dart';
 import '../../widgets/notification_icon_button.dart';
 
@@ -13,31 +16,12 @@ class ManageRequestsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workflow = ref.watch(workflowProvider);
+    final requestsAsync = ref.watch(hospitalBloodRequestsProvider);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () {
-            ref.read(rootScaffoldKeyProvider).currentState?.openDrawer();
-          },
-          icon: const Icon(Icons.menu, color: AppColors.primary),
-        ),
-        title: const Text(
-          AppConfig.appName,
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
+      appBar: AppPageAppBar.drawer(
+        title: AppConfig.appName,
         actions: const [NotificationIconButton()],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: Colors.grey.withOpacity(0.1), height: 1),
-        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -46,9 +30,19 @@ class ManageRequestsScreen extends ConsumerWidget {
           children: [
             _buildPageHeader(context),
             const SizedBox(height: 24),
-            _buildFilters(),
+            _buildFilters(ref),
             const SizedBox(height: 24),
-            _buildRequestsGrid(context, workflow, ref),
+            requestsAsync.when(
+              data: (requests) => _buildRequestsGrid(context, requests, ref),
+              loading: () => const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (e, _) => Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Failed to load requests: $e'),
+              ),
+            ),
             const SizedBox(height: 100), // Space for bottom nav
           ],
         ),
@@ -105,22 +99,44 @@ class ManageRequestsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildFilters() {
+  Widget _buildFilters(WidgetRef ref) {
+    final status = ref.watch(hospitalStatusFilterProvider);
+    final bloodGroup = ref.watch(hospitalBloodGroupFilterProvider);
+    final filtersActive =
+        status != HospitalStatusFilter.all || bloodGroup != null;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildFilterChip('All Status', true, hasArrow: true),
+          _StatusDropdownChip(current: status),
           const SizedBox(width: 8),
-          _buildFilterChip('Critical', false),
+          GestureDetector(
+            onTap: () => ref
+                .read(hospitalStatusFilterProvider.notifier)
+                .set(status == HospitalStatusFilter.critical
+                    ? HospitalStatusFilter.all
+                    : HospitalStatusFilter.critical),
+            child: _buildFilterChip(
+              'Critical',
+              status == HospitalStatusFilter.critical,
+            ),
+          ),
           const SizedBox(width: 8),
-          _buildFilterChip('Blood Group', false, hasArrow: true),
+          _BloodGroupDropdownChip(current: bloodGroup),
+          if (filtersActive) ...[
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: () => resetHospitalRequestFilters(ref),
+              icon: const Icon(Icons.refresh, size: 16),
+              label: const Text('Reset'),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildFilterChip(
+  static Widget _buildFilterChip(
     String label,
     bool isSelected, {
     bool hasArrow = false,
@@ -165,10 +181,29 @@ class ManageRequestsScreen extends ConsumerWidget {
 
   Widget _buildRequestsGrid(
     BuildContext context,
-    WorkflowState workflow,
+    List<WorkflowRequest> requests,
     WidgetRef ref,
   ) {
-    if (workflow.requests.isEmpty) {
+    final statusFilter = ref.watch(hospitalStatusFilterProvider);
+    final bloodGroupFilter = ref.watch(hospitalBloodGroupFilterProvider);
+    bool matches(WorkflowRequest r) {
+      if (bloodGroupFilter != null && r.bloodGroup != bloodGroupFilter) {
+        return false;
+      }
+      switch (statusFilter) {
+        case HospitalStatusFilter.all:
+          return true;
+        case HospitalStatusFilter.critical:
+          return r.urgency == 'Critical' || r.urgency == 'Urgent';
+        case HospitalStatusFilter.inProgress:
+          return r.progress.index < RequestProgress.fulfilled.index;
+        case HospitalStatusFilter.fulfilled:
+          return r.progress.index >= RequestProgress.fulfilled.index;
+      }
+    }
+
+    final filtered = requests.where(matches).toList();
+    if (requests.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(24),
@@ -195,8 +230,17 @@ class ManageRequestsScreen extends ConsumerWidget {
         ),
       );
     }
+    if (filtered.isEmpty) {
+      return EmptyStateWidget(
+        title: 'No matches',
+        message: 'No requests match your filters.',
+        icon: Icons.search_off,
+        actionLabel: 'Reset filters',
+        onAction: () => resetHospitalRequestFilters(ref),
+      );
+    }
     return Column(
-      children: workflow.requests.map((request) {
+      children: filtered.map((request) {
         final isCritical =
             request.urgency == 'Critical' || request.urgency == 'Urgent';
         return Padding(
@@ -220,11 +264,11 @@ class ManageRequestsScreen extends ConsumerWidget {
             isComplete:
                 request.progress.index >= RequestProgress.fulfilled.index,
             onView: () {
-              ref.read(workflowProvider.notifier).selectRequest(request.id);
+              ref.read(workflowProvider.notifier).cacheRequest(request);
               context.push('/hospital/request-detail?id=${request.id}');
             },
             onEdit: () {
-              ref.read(workflowProvider.notifier).selectRequest(request.id);
+              ref.read(workflowProvider.notifier).cacheRequest(request);
               context.push('/hospital/update-request?id=${request.id}');
             },
           ),
@@ -443,6 +487,66 @@ class ManageRequestsScreen extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StatusDropdownChip extends ConsumerWidget {
+  const _StatusDropdownChip({required this.current});
+  final HospitalStatusFilter current;
+
+  static String _label(HospitalStatusFilter f) {
+    switch (f) {
+      case HospitalStatusFilter.all:
+        return 'All Status';
+      case HospitalStatusFilter.critical:
+        return 'Critical';
+      case HospitalStatusFilter.inProgress:
+        return 'In Progress';
+      case HospitalStatusFilter.fulfilled:
+        return 'Fulfilled';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isSelected = current != HospitalStatusFilter.all;
+    return PopupMenuButton<HospitalStatusFilter>(
+      onSelected: (v) =>
+          ref.read(hospitalStatusFilterProvider.notifier).set(v),
+      itemBuilder: (_) => HospitalStatusFilter.values
+          .map((f) =>
+              PopupMenuItem(value: f, child: Text(_label(f))))
+          .toList(),
+      child: ManageRequestsScreen._buildFilterChip(
+        _label(current),
+        isSelected,
+        hasArrow: true,
+      ),
+    );
+  }
+}
+
+class _BloodGroupDropdownChip extends ConsumerWidget {
+  const _BloodGroupDropdownChip({required this.current});
+  final String? current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final label = current ?? 'Blood Group';
+    return PopupMenuButton<String?>(
+      onSelected: (v) =>
+          ref.read(hospitalBloodGroupFilterProvider.notifier).set(v),
+      itemBuilder: (_) => [
+        const PopupMenuItem<String?>(value: null, child: Text('All groups')),
+        ...AppConfig.bloodGroups
+            .map((g) => PopupMenuItem<String?>(value: g, child: Text(g))),
+      ],
+      child: ManageRequestsScreen._buildFilterChip(
+        label,
+        current != null,
+        hasArrow: true,
       ),
     );
   }

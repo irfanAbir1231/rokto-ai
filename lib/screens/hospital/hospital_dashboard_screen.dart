@@ -3,9 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/app_config.dart';
+import '../../models/hospital_profile.dart';
 import '../../providers/async_providers.dart';
-import '../../providers/navigation_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/workflow_provider.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/app_page_app_bar.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/notification_icon_button.dart';
 import '../../widgets/state_widgets.dart';
 
@@ -15,47 +19,75 @@ class HospitalDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inventoryAsync = ref.watch(hospitalInventoryDetailsProvider);
-    final requestsAsync = ref.watch(bloodRequestsProvider);
+    final requestsAsync = ref.watch(hospitalBloodRequestsProvider);
+    final hospitalProfileAsync = ref.watch(hospitalProfileFirestoreProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () {
-            ref.read(rootScaffoldKeyProvider).currentState?.openDrawer();
-          },
-          icon: const Icon(Icons.menu, color: AppColors.primary),
-        ),
-        title: const Text(
-          AppConfig.appName,
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        actions: const [NotificationIconButton(color: AppColors.secondary)],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: Colors.grey.withOpacity(0.1), height: 1),
+    return hospitalProfileAsync.when(
+      loading: () => _buildShell(context, body: const _DashboardLoading()),
+      error: (err, _) => _buildShell(
+        context,
+        body: _DashboardError(
+          message: err.toString(),
+          onRetry: () => ref.invalidate(hospitalProfileFirestoreProvider),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildEmergencyBanner(context, inventoryAsync),
-            const SizedBox(height: 40),
-            _buildOverview(context, requestsAsync),
-            const SizedBox(height: 40),
-            _buildActiveRequests(context, requestsAsync),
-            const SizedBox(height: 40),
-            _buildAvailableDonors(context, inventoryAsync),
-            const SizedBox(height: 100), // Space for bottom nav
-          ],
+      data: (raw) {
+        if (raw == null) return const _RegistrationPrompt();
+        final profile = HospitalProfile.fromMap(raw['id'] as String? ?? '', raw);
+        return _buildDashboard(context, ref, profile, inventoryAsync, requestsAsync);
+      },
+    );
+  }
+
+  Scaffold _buildShell(BuildContext context, {required Widget body}) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppPageAppBar.drawer(
+        title: AppConfig.appName,
+        actions: const [NotificationIconButton(color: AppColors.secondary)],
+      ),
+      body: body,
+    );
+  }
+
+  Widget _buildDashboard(
+    BuildContext context,
+    WidgetRef ref,
+    HospitalProfile profile,
+    AsyncValue<List<Map<String, dynamic>>> inventoryAsync,
+    AsyncValue<List<WorkflowRequest>> requestsAsync,
+  ) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppPageAppBar.drawer(
+        title: AppConfig.appName,
+        actions: const [NotificationIconButton(color: AppColors.secondary)],
+      ),
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () async {
+          ref.invalidate(hospitalProfileFirestoreProvider);
+          ref.invalidate(hospitalInventoryDetailsProvider);
+          ref.invalidate(hospitalBloodRequestsProvider);
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _HospitalHero(profile: profile),
+              const SizedBox(height: 24),
+              _buildEmergencyBanner(context, inventoryAsync),
+              const SizedBox(height: 32),
+              _buildOverview(context, inventoryAsync, requestsAsync),
+              const SizedBox(height: 32),
+              _buildActiveRequests(context, requestsAsync),
+              const SizedBox(height: 32),
+              _buildAvailableDonors(context, inventoryAsync),
+              const SizedBox(height: 100),
+            ],
+          ),
         ),
       ),
     );
@@ -102,10 +134,10 @@ class HospitalDashboardScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.errorContainer,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.error.withOpacity(0.2)),
+            border: Border.all(color: AppColors.error.withValues(alpha: 0.2)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.04),
+                color: AppColors.primary.withValues(alpha: 0.04),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -167,7 +199,8 @@ class HospitalDashboardScreen extends ConsumerWidget {
 
   Widget _buildOverview(
     BuildContext context,
-    AsyncValue<List<Map<String, dynamic>>> requestsAsync,
+    AsyncValue<List<Map<String, dynamic>>> inventoryAsync,
+    AsyncValue<List<WorkflowRequest>> requestsAsync,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,7 +237,7 @@ class HospitalDashboardScreen extends ConsumerWidget {
                   label: 'Active Requests',
                   value: '${requests.length}',
                   subtext: requests.isNotEmpty
-                      ? '${requests.where((r) => r['urgency'] == 'Urgent').length} urgent'
+                      ? '${requests.where((r) => r.urgency == 'Urgent').length} urgent'
                       : 'none',
                   valueColor: AppColors.primary,
                 ),
@@ -212,12 +245,34 @@ class HospitalDashboardScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: _buildStatCard(
-                icon: Icons.water_drop,
-                label: 'Blood Units',
-                value: '32',
-                subtext: 'in stock',
-                valueColor: AppColors.tertiary,
+              child: inventoryAsync.when(
+                loading: () => _buildStatCard(
+                  icon: Icons.water_drop,
+                  label: 'Blood Units',
+                  value: '--',
+                  subtext: 'loading',
+                  valueColor: AppColors.tertiary,
+                ),
+                error: (_, __) => _buildStatCard(
+                  icon: Icons.water_drop,
+                  label: 'Blood Units',
+                  value: '0',
+                  subtext: 'in stock',
+                  valueColor: AppColors.tertiary,
+                ),
+                data: (inventory) {
+                  final total = inventory.fold<int>(
+                    0,
+                    (sum, item) => sum + ((item['units'] as int?) ?? 0),
+                  );
+                  return _buildStatCard(
+                    icon: Icons.water_drop,
+                    label: 'Blood Units',
+                    value: '$total',
+                    subtext: 'in stock',
+                    valueColor: AppColors.tertiary,
+                  );
+                },
               ),
             ),
           ],
@@ -233,20 +288,8 @@ class HospitalDashboardScreen extends ConsumerWidget {
     required String subtext,
     required Color valueColor,
   }) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surfaceContainerLow),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -297,7 +340,7 @@ class HospitalDashboardScreen extends ConsumerWidget {
 
   Widget _buildActiveRequests(
     BuildContext context,
-    AsyncValue<List<Map<String, dynamic>>> requestsAsync,
+    AsyncValue<List<WorkflowRequest>> requestsAsync,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,11 +392,13 @@ class HospitalDashboardScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8.0),
                     child: _buildRequestCard(
-                      bloodGroup: requests[i]['bloodGroup'] ?? 'O+',
-                      title: requests[i]['patientName'] ?? 'Patient',
-                      subtitle: '${requests[i]['unitsNeeded']} Units needed',
-                      isUrgent: requests[i]['urgency'] == 'Urgent',
-                      matchStatus: requests[i]['status'] ?? 'Processing',
+                      bloodGroup: requests[i].bloodGroup,
+                      title: requests[i].patientName,
+                      subtitle: '${requests[i].unitsNeeded} Units needed',
+                      isUrgent: requests[i].urgency == 'Urgent',
+                      matchStatus: WorkflowState.statusLabel(
+                        requests[i].progress,
+                      ),
                       matchStatusIcon: Icons.info,
                       matchStatusColor: AppColors.onSurfaceVariant,
                     ),
@@ -375,20 +420,8 @@ class HospitalDashboardScreen extends ConsumerWidget {
     required IconData matchStatusIcon,
     required Color matchStatusColor,
   }) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surfaceContainerLow),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
       child: Column(
         children: [
           Row(
@@ -450,12 +483,12 @@ class HospitalDashboardScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isUrgent
-                      ? AppColors.error.withOpacity(0.1)
+                      ? AppColors.error.withValues(alpha: 0.1)
                       : AppColors.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(
                     color: isUrgent
-                        ? AppColors.error.withOpacity(0.2)
+                        ? AppColors.error.withValues(alpha: 0.2)
                         : AppColors.surfaceDim,
                   ),
                 ),
@@ -527,20 +560,8 @@ class HospitalDashboardScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Container(
+        AppCard(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.surfaceContainerLow),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
           child: inventoryAsync.when(
             loading: () => const LoadingWidget(message: 'Loading inventory...'),
             error: (error, st) => const Text('Failed to load inventory'),
@@ -622,11 +643,11 @@ class HospitalDashboardScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         color: isCritical
-            ? AppColors.error.withOpacity(0.1)
+            ? AppColors.error.withValues(alpha: 0.1)
             : AppColors.surfaceContainer,
         borderRadius: BorderRadius.circular(8),
         border: isCritical
-            ? Border.all(color: AppColors.error.withOpacity(0.2))
+            ? Border.all(color: AppColors.error.withValues(alpha: 0.2))
             : null,
       ),
       child: Column(
@@ -648,6 +669,354 @@ class HospitalDashboardScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DashboardLoading extends StatelessWidget {
+  const _DashboardLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: CircularProgressIndicator(color: AppColors.primary),
+    );
+  }
+}
+
+class _DashboardError extends StatelessWidget {
+  const _DashboardError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.cloud_off, size: 56, color: AppColors.error),
+            const SizedBox(height: 16),
+            const Text(
+              'Could not load hospital data',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RegistrationPrompt extends StatelessWidget {
+  const _RegistrationPrompt();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppPageAppBar.drawer(
+        title: AppConfig.appName,
+        actions: const [NotificationIconButton(color: AppColors.secondary)],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryFixed,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.local_hospital,
+                  size: 48,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Register Your Hospital',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.onSurface,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Complete your hospital profile to access the dashboard, manage inventory, and respond to blood requests.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => context.push('/hospital/register'),
+                  icon: const Icon(Icons.app_registration),
+                  label: const Text('Register Hospital'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HospitalHero extends StatelessWidget {
+  const _HospitalHero({required this.profile});
+
+  final HospitalProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = profile.hospitalName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryContainer],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.18),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  initials.isEmpty ? 'H' : initials,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profile.hospitalName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.place,
+                            size: 14, color: Colors.white70),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            '${profile.city}${profile.division.isNotEmpty ? ', ${profile.division}' : ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              _VerificationChip(status: profile.verificationStatus),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _HeroAction(
+                  icon: Icons.add_circle_outline,
+                  label: 'New Request',
+                  onTap: () => context.push('/hospital/create-request'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _HeroAction(
+                  icon: Icons.edit_outlined,
+                  label: 'Edit Profile',
+                  onTap: () => context.push('/hospital/register'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VerificationChip extends StatelessWidget {
+  const _VerificationChip({required this.status});
+
+  final HospitalVerificationStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon, color) = switch (status) {
+      HospitalVerificationStatus.verified => (
+          'Verified',
+          Icons.verified,
+          Colors.greenAccent,
+        ),
+      HospitalVerificationStatus.rejected => (
+          'Rejected',
+          Icons.block,
+          Colors.orangeAccent,
+        ),
+      HospitalVerificationStatus.pending => (
+          'Pending',
+          Icons.hourglass_top,
+          Colors.white,
+        ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroAction extends StatelessWidget {
+  const _HeroAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.15),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

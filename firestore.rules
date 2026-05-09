@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsDocument(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function canCreateBloodRequest() {
+      return signedIn() &&
+        request.resource.data.createdBy == request.auth.uid &&
+        (
+          request.resource.data.isPublic == true ||
+          request.resource.data.hospitalId is string
+        );
+    }
+
+    // Admin screens currently use a client-side password/session gate only.
+    // These broad reads keep the development admin panel usable. Production
+    // admin access should be enforced later with Firebase custom claims.
+
+    match /users/{userId} {
+      allow read, create, update: if ownsDocument(userId);
+    }
+
+    match /patient_profiles/{patientId} {
+      allow read: if signedIn();
+      allow create, update: if ownsDocument(patientId);
+    }
+
+    match /hospital_profiles/{hospitalId} {
+      allow read: if signedIn();
+      allow create, update: if ownsDocument(hospitalId);
+    }
+
+    match /hospital_profiles/{hospitalId}/inventory/{documentId} {
+      allow read, create, update: if ownsDocument(hospitalId);
+    }
+
+    match /hospital_profiles/{hospitalId}/inventory_movements/{movementId} {
+      allow read, create: if ownsDocument(hospitalId);
+    }
+
+    match /donor_profiles/{donorId} {
+      allow read: if signedIn();
+      allow create, update: if ownsDocument(donorId);
+    }
+
+    match /blood_requests/{requestId} {
+      allow read: if signedIn();
+      allow create: if canCreateBloodRequest();
+      allow update: if signedIn();
+    }
+
+    match /donations/{donationId} {
+      allow read, create, update: if signedIn();
+    }
+  }
+}

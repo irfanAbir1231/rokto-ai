@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'app_card.dart';
 import 'user_avatar.dart';
 
 enum PatientRequestStatus { finding, matched }
@@ -29,21 +30,11 @@ class PatientRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isMatched = status == PatientRequestStatus.matched;
-    final Color accentColor = isMatched ? AppColors.primary : AppColors.tertiaryContainer;
+    final Color accentColor =
+        isMatched ? AppColors.primary : AppColors.tertiaryContainer;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outlineVariant.withOpacity(0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: IntrinsicHeight(
@@ -69,15 +60,27 @@ class PatientRequestCard extends StatelessWidget {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: isMatched ? AppColors.surfaceContainerHigh : AppColors.errorContainer,
+                              color: isMatched
+                                  ? AppColors.surfaceContainerHigh
+                                  : AppColors.errorContainer,
                               borderRadius: BorderRadius.circular(12),
-                              border: isMatched ? Border.all(color: AppColors.outlineVariant.withOpacity(0.3)) : null,
+                              border: isMatched
+                                  ? Border.all(
+                                      color: AppColors.outlineVariant
+                                          .withValues(alpha: 0.3),
+                                    )
+                                  : null,
                             ),
                             child: Center(
                               child: Text(
                                 bloodType,
-                                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                      color: isMatched ? AppColors.onSurface : AppColors.onErrorContainer,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineSmall
+                                    ?.copyWith(
+                                      color: isMatched
+                                          ? AppColors.onSurface
+                                          : AppColors.onErrorContainer,
                                       fontWeight: FontWeight.bold,
                                     ),
                               ),
@@ -90,7 +93,10 @@ class PatientRequestCard extends StatelessWidget {
                               children: [
                                 Text(
                                   hospitalName,
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.onSurface,
                                       ),
@@ -101,14 +107,19 @@ class PatientRequestCard extends StatelessWidget {
                                 Row(
                                   children: [
                                     Icon(
-                                      isMatched ? Icons.calendar_today : Icons.schedule,
+                                      isMatched
+                                          ? Icons.calendar_today
+                                          : Icons.schedule,
                                       size: 14,
                                       color: AppColors.onSurfaceVariant,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       timeAgo,
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
                                             color: AppColors.onSurfaceVariant,
                                           ),
                                     ),
@@ -122,12 +133,19 @@ class PatientRequestCard extends StatelessWidget {
                       const SizedBox(height: 16),
                       // Status Chip
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          color: isMatched ? AppColors.primary.withOpacity(0.1) : AppColors.tertiaryContainer,
+                          color: isMatched
+                              ? AppColors.primary.withValues(alpha: 0.1)
+                              : AppColors.tertiaryContainer,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: isMatched ? AppColors.primary.withOpacity(0.3) : AppColors.tertiary.withOpacity(0.2),
+                            color: isMatched
+                                ? AppColors.primary.withValues(alpha: 0.3)
+                                : AppColors.tertiary.withValues(alpha: 0.2),
                           ),
                         ),
                         child: Row(
@@ -136,13 +154,20 @@ class PatientRequestCard extends StatelessWidget {
                             Icon(
                               isMatched ? Icons.check_circle : Icons.radar,
                               size: 16,
-                              color: isMatched ? AppColors.primary : AppColors.onTertiaryFixed,
+                              color: isMatched
+                                  ? AppColors.primary
+                                  : AppColors.onTertiaryFixed,
                             ),
                             const SizedBox(width: 6),
                             Text(
                               isMatched ? 'Donor Matched' : 'Finding Donors',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: isMatched ? AppColors.primary : AppColors.onTertiaryFixed,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelSmall
+                                  ?.copyWith(
+                                    color: isMatched
+                                        ? AppColors.primary
+                                        : AppColors.onTertiaryFixed,
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),
@@ -158,7 +183,10 @@ class PatientRequestCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.surfaceVariant.withOpacity(0.5)),
+                            border: Border.all(
+                              color: AppColors.surfaceVariant
+                                  .withValues(alpha: 0.5),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -175,13 +203,19 @@ class PatientRequestCard extends StatelessWidget {
                                   children: [
                                     Text(
                                       'Matched Donor',
-                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
                                             color: AppColors.onSurfaceVariant,
                                           ),
                                     ),
                                     Text(
                                       matchedDonorName ?? 'N/A',
-                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
                                             fontWeight: FontWeight.w600,
                                             color: AppColors.onSurface,
                                           ),
@@ -195,7 +229,8 @@ class PatientRequestCard extends StatelessWidget {
                                 onPressed: () {},
                                 icon: const Icon(Icons.call, color: AppColors.primary),
                                 style: IconButton.styleFrom(
-                                  backgroundColor: AppColors.primary.withOpacity(0.05),
+                                  backgroundColor: AppColors.primary
+                                      .withValues(alpha: 0.05),
                                   padding: const EdgeInsets.all(8),
                                 ),
                               ),
@@ -209,7 +244,10 @@ class PatientRequestCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.surfaceVariant.withOpacity(0.5)),
+                            border: Border.all(
+                              color: AppColors.surfaceVariant
+                                  .withValues(alpha: 0.5),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -219,13 +257,19 @@ class PatientRequestCard extends StatelessWidget {
                                   children: [
                                     Text(
                                       'Patient Name',
-                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
                                             color: AppColors.onSurfaceVariant,
                                           ),
                                     ),
                                     Text(
                                       patientName,
-                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
                                             fontWeight: FontWeight.w600,
                                             color: AppColors.onSurface,
                                           ),
@@ -238,7 +282,8 @@ class PatientRequestCard extends StatelessWidget {
                               Container(
                                 width: 1,
                                 height: 32,
-                                color: AppColors.outlineVariant.withOpacity(0.3),
+                                color: AppColors.outlineVariant
+                                    .withValues(alpha: 0.3),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -247,13 +292,19 @@ class PatientRequestCard extends StatelessWidget {
                                   children: [
                                     Text(
                                       'Requirement',
-                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
                                             color: AppColors.onSurfaceVariant,
                                           ),
                                     ),
                                     Text(
                                       requirement,
-                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
                                             fontWeight: FontWeight.w600,
                                             color: AppColors.onSurface,
                                           ),
@@ -276,7 +327,9 @@ class PatientRequestCard extends StatelessWidget {
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.secondary,
                                   side: const BorderSide(color: AppColors.secondaryContainer),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
                                   padding: const EdgeInsets.symmetric(vertical: 10),
                                 ),
                                 child: const Text('Cancel'),
@@ -289,7 +342,9 @@ class PatientRequestCard extends StatelessWidget {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF303031), // inverse-surface
                                   foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
                                   padding: const EdgeInsets.symmetric(vertical: 10),
                                   elevation: 0,
                                 ),
@@ -305,7 +360,9 @@ class PatientRequestCard extends StatelessWidget {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF303031), // inverse-surface
                                   foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                   elevation: 0,
                                 ),

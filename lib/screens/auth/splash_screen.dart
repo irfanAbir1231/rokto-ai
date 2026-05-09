@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/user_provider.dart';
 import '../../theme/app_colors.dart';
 import 'dart:math' as math;
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with TickerProviderStateMixin {
   late AnimationController _pulseController;
   late AnimationController _bounceController;
 
@@ -27,12 +32,45 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       duration: const Duration(seconds: 1),
     )..repeat(reverse: true);
 
-    // Simulate loading delay then navigate to login
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        context.go('/login');
+    _routeAfterBootstrap();
+  }
+
+  Future<void> _routeAfterBootstrap() async {
+    await Future.delayed(const Duration(milliseconds: 900));
+    final user = FirebaseAuth.instance.currentUser;
+    if (!mounted) return;
+
+    if (user == null) {
+      context.go('/login');
+      return;
+    }
+
+    final profile = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
+    if (!mounted) return;
+
+    final data = profile.data();
+    final roleName = data?['role'] as String?;
+    final patientProfileComplete = data?['patientProfileComplete'] == true;
+    UserRole? role;
+    if (roleName != null) {
+      try {
+        role = UserRole.values.byName(roleName);
+        ref.read(userRoleProvider.notifier).state = role;
+      } on ArgumentError {
+        // Unknown roles fall through to role selection.
       }
-    });
+    }
+
+    if (role == null) {
+      context.go('/role-selection');
+    } else if (role == UserRole.patient && !patientProfileComplete) {
+      context.go('/patient/profile-setup');
+    } else {
+      context.go('/home');
+    }
   }
 
   @override
@@ -62,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
               ),
             ),
           ),
-          
+
           // Main Content
           Center(
             child: Column(
@@ -102,26 +140,26 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                   ),
                 ),
                 const SizedBox(height: 40),
-                
+
                 // Text
                 Text(
                   'Rokto AI',
                   style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                        color: AppColors.primary,
-                        letterSpacing: -0.5,
-                      ),
+                    color: AppColors.primary,
+                    letterSpacing: -0.5,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'AI-powered blood connection',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
-          
+
           // Bottom Bouncing Dots
           Positioned(
             bottom: 40,
@@ -150,12 +188,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
         // Calculate delayed progress
         double progress = (_pulseController.value - delay) % 1.0;
         if (progress < 0) progress += 1.0;
-        
+
         // Custom easing: cubic-bezier(0.215, 0.61, 0.355, 1) approximation
         // Here we just use a curve
         final curve = Curves.easeOutCubic;
         final curvedProgress = curve.transform(progress);
-        
+
         final scale = 0.8 + (1.7 * curvedProgress); // Scale from 0.8 to 2.5
         final opacity = 0.5 * (1 - curvedProgress); // Opacity from 0.5 to 0
 
@@ -166,10 +204,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
             child: Container(
               width: 96,
               height: 96,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color,
-              ),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
             ),
           ),
         );
@@ -184,10 +219,10 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
         // Simple bounce with delay
         double progress = (_bounceController.value - delay) % 1.0;
         if (progress < 0) progress += 1.0;
-        
+
         // Sine wave bounce
         final offset = math.sin(progress * math.pi) * 8;
-        
+
         return Transform.translate(
           offset: Offset(0, -offset),
           child: Container(

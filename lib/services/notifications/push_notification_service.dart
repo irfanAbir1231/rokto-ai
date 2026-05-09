@@ -41,6 +41,9 @@ class PushNotificationService {
 
   static bool _initialized = false;
   static UserRole? _subscribedRole;
+  static String? _registrationTokenInFlight;
+  static UserRole? _registrationRoleInFlight;
+  static Future<void>? _registrationInFlight;
 
   static bool get isSupportedPlatform {
     if (kIsWeb) return false;
@@ -65,9 +68,11 @@ class PushNotificationService {
     }
     if (_initialized) return;
 
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
     _initialized = true;
 
     await _requestPermission();
@@ -77,10 +82,7 @@ class PushNotificationService {
     _messaging.onTokenRefresh.listen((token) {
       unawaited(_persistToken(ref, token));
       unawaited(
-        BackendNotificationService.registerDeviceToken(
-          token: token,
-          role: ref.read(userRoleProvider),
-        ),
+        _registerTokenForRole(token: token, role: ref.read(userRoleProvider)),
       );
     });
 
@@ -205,12 +207,6 @@ class PushNotificationService {
 
   static Future<void> _persistToken(WidgetRef ref, String token) async {
     await ref.read(appStorageProvider).saveString(_tokenStorageKey, token);
-    unawaited(
-      BackendNotificationService.registerDeviceToken(
-        token: token,
-        role: ref.read(userRoleProvider),
-      ),
-    );
     AppLogger.info('FCM token saved locally', tag: 'PushNotifications');
   }
 
@@ -220,10 +216,7 @@ class PushNotificationService {
     try {
       final token = await _messaging.getToken();
       if (token == null) return;
-      await BackendNotificationService.registerDeviceToken(
-        token: token,
-        role: role,
-      );
+      await _registerTokenForRole(token: token, role: role);
     } catch (e, st) {
       AppLogger.error(
         'Failed to register current FCM token with backend',
@@ -234,6 +227,36 @@ class PushNotificationService {
     }
   }
 
+  static Future<void> _registerTokenForRole({
+    required String token,
+    required UserRole role,
+  }) {
+    final inFlight = _registrationInFlight;
+    if (inFlight != null &&
+        _registrationTokenInFlight == token &&
+        _registrationRoleInFlight == role) {
+      return inFlight;
+    }
+
+    final registration = BackendNotificationService.registerDeviceToken(
+      token: token,
+      role: role,
+    );
+    _registrationTokenInFlight = token;
+    _registrationRoleInFlight = role;
+    _registrationInFlight = registration;
+
+    registration.whenComplete(() {
+      if (identical(_registrationInFlight, registration)) {
+        _registrationTokenInFlight = null;
+        _registrationRoleInFlight = null;
+        _registrationInFlight = null;
+      }
+    });
+
+    return registration;
+  }
+
   static void _addRemoteNotification(WidgetRef ref, RemoteMessage message) {
     final notification = message.notification;
     final data = message.data;
@@ -242,15 +265,17 @@ class PushNotificationService {
 
     if (title == null || body == null) return;
 
-    ref.read(notificationProvider.notifier).add(
-      id: data['notificationId'],
-      title: title,
-      body: body,
-      audiences: _audiencesFromData(data),
-      type: _typeFromData(data),
-      requestId: data['requestId'],
-      route: data['route'],
-    );
+    ref
+        .read(notificationProvider.notifier)
+        .add(
+          id: data['notificationId'],
+          title: title,
+          body: body,
+          audiences: _audiencesFromData(data),
+          type: _typeFromData(data),
+          requestId: data['requestId'],
+          route: data['route'],
+        );
   }
 
   static Future<void> _showForegroundNotification(RemoteMessage message) async {

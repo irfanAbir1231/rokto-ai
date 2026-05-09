@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/async_providers.dart';
 import '../../providers/workflow_provider.dart';
+import '../../services/donor/donor_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/donor_home_app_bar.dart';
 import '../../widgets/availability_card.dart';
-import '../../widgets/ai_insight_card.dart';
-import '../../widgets/next_donation_card.dart';
+import '../../widgets/ad_card.dart';
 import '../../widgets/urgent_request_item.dart';
 import '../../widgets/state_widgets.dart';
+import '../../widgets/voice_fab.dart';
 
 class DonorHomeScreen extends ConsumerWidget {
   const DonorHomeScreen({super.key});
@@ -22,6 +23,7 @@ class DonorHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: const DonorHomeAppBar(),
+      floatingActionButton: const VoiceFab(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
         child: Column(
@@ -41,10 +43,8 @@ class DonorHomeScreen extends ConsumerWidget {
             const AvailabilityCard(),
             const SizedBox(height: 24),
 
-            // AI Insight & Next Donation (Stacked on mobile)
-            const AIInsightCard(),
-            const SizedBox(height: 16),
-            const NextDonationCard(),
+            // Ad Card
+            const AdCard(),
             const SizedBox(height: 40),
 
             // Urgent Requests Section
@@ -187,8 +187,19 @@ class DonorHomeScreen extends ConsumerWidget {
                   UrgentRequestItem(
                     bloodType: displayRequests[index]['bloodGroup'] ?? 'O+',
                     hospitalName: displayRequests[index]['ward'] ?? 'Hospital',
-                    distance: '${index + 1} km away',
-                    matchStatus: '${95 - (index * 5)}% Match',
+                    requestMeta: _requestMeta(displayRequests[index]),
+                    matchStatus: _compatibilityLabel(
+                      workflow.donorRegistration?.bloodGroup,
+                      displayRequests[index]['bloodGroup'] as String?,
+                    ),
+                    matchStatusIcon: _compatibilityIcon(
+                      workflow.donorRegistration?.bloodGroup,
+                      displayRequests[index]['bloodGroup'] as String?,
+                    ),
+                    matchStatusColor: _compatibilityColor(
+                      workflow.donorRegistration?.bloodGroup,
+                      displayRequests[index]['bloodGroup'] as String?,
+                    ),
                     isRespondButton: index == 0,
                     badgeColor: index == 0
                         ? null
@@ -214,6 +225,69 @@ class DonorHomeScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  String _requestMeta(Map<String, dynamic> request) {
+    final urgency = request['urgency'] as String?;
+    final deadline = request['deadline'] as String?;
+
+    if (urgency != null && urgency.trim().isNotEmpty) {
+      return urgency;
+    }
+    if (deadline != null && deadline.trim().isNotEmpty) {
+      return deadline;
+    }
+    return 'Active request';
+  }
+
+  String _compatibilityLabel(
+    String? donorBloodGroup,
+    String? requestBloodGroup,
+  ) {
+    if (donorBloodGroup == null || donorBloodGroup.trim().isEmpty) {
+      return 'Complete donor profile';
+    }
+    if (requestBloodGroup == null || requestBloodGroup.trim().isEmpty) {
+      return 'Compatibility unavailable';
+    }
+
+    final compatibleGroups = DonorService.compatibleDonorGroupsFor(
+      requestBloodGroup,
+    );
+    if (!compatibleGroups.contains(donorBloodGroup)) {
+      return 'Not compatible';
+    }
+    return donorBloodGroup == requestBloodGroup
+        ? 'Exact blood group'
+        : 'Compatible blood group';
+  }
+
+  IconData _compatibilityIcon(
+    String? donorBloodGroup,
+    String? requestBloodGroup,
+  ) {
+    final label = _compatibilityLabel(donorBloodGroup, requestBloodGroup);
+    if (label == 'Exact blood group' || label == 'Compatible blood group') {
+      return Icons.check_circle;
+    }
+    if (label == 'Not compatible') {
+      return Icons.block;
+    }
+    return Icons.info;
+  }
+
+  Color _compatibilityColor(
+    String? donorBloodGroup,
+    String? requestBloodGroup,
+  ) {
+    final label = _compatibilityLabel(donorBloodGroup, requestBloodGroup);
+    if (label == 'Exact blood group' || label == 'Compatible blood group') {
+      return AppColors.tertiary;
+    }
+    if (label == 'Not compatible') {
+      return AppColors.error;
+    }
+    return AppColors.onSurfaceVariant;
   }
 }
 

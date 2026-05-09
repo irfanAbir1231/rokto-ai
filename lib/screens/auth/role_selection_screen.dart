@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../providers/user_provider.dart';
 
@@ -8,11 +9,13 @@ class RoleSelectionScreen extends ConsumerStatefulWidget {
   const RoleSelectionScreen({super.key});
 
   @override
-  ConsumerState<RoleSelectionScreen> createState() => _RoleSelectionScreenState();
+  ConsumerState<RoleSelectionScreen> createState() =>
+      _RoleSelectionScreenState();
 }
 
 class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
   String? _selectedRole;
+  bool _isSaving = false;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,10 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 40.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 40.0,
+            ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return Column(
@@ -75,79 +81,84 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                             ),
                           ),
                           const SizedBox(height: 24),
-                          
+
                           _buildRoleCard(
                             role: 'donor',
                             icon: Icons.bloodtype,
                             iconBgColor: AppColors.errorContainer,
                             iconColor: AppColors.onErrorContainer,
                             title: 'Donor',
-                            subtitle: 'I want to donate blood and save lives in my community.',
+                            subtitle:
+                                'I want to donate blood and save lives in my community.',
                           ),
                           const SizedBox(height: 16),
-                          
+
                           _buildRoleCard(
                             role: 'patient',
                             icon: Icons.personal_injury,
                             iconBgColor: AppColors.tertiaryFixed,
                             iconColor: AppColors.onTertiaryFixed,
                             title: 'Patient / Guardian',
-                            subtitle: 'I am looking for blood donors for myself or a loved one.',
+                            subtitle:
+                                'I am looking for blood donors for myself or a loved one.',
                           ),
                           const SizedBox(height: 16),
-                          
+
                           _buildRoleCard(
                             role: 'hospital',
                             icon: Icons.local_hospital,
                             iconBgColor: AppColors.surfaceVariant,
                             iconColor: AppColors.onSurfaceVariant,
                             title: 'Hospital',
-                            subtitle: 'I represent a medical facility managing blood requests.',
+                            subtitle:
+                                'I represent a medical facility managing blood requests.',
                           ),
-                          
+
                           const SizedBox(height: 32),
-                          
+
                           // Action Button
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                                onPressed: _selectedRole != null 
-                                  ? () {
-                                      // Set the role in the provider
-                                      if (_selectedRole == 'donor') {
-                                        ref.read(userRoleProvider.notifier).state = UserRole.donor;
-                                      } else if (_selectedRole == 'patient') {
-                                        ref.read(userRoleProvider.notifier).state = UserRole.patient;
-                                      } else if (_selectedRole == 'hospital') {
-                                        ref.read(userRoleProvider.notifier).state = UserRole.hospital;
-                                      }
-                                      
-                                      // Navigate to the common home route
-                                      context.go('/home');
-                                    } 
+                              onPressed: _selectedRole != null && !_isSaving
+                                  ? _saveRole
                                   : null,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.onPrimary,
-                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(30),
                                 ),
                                 elevation: 0,
-                                disabledBackgroundColor: AppColors.primary.withOpacity(0.5),
+                                disabledBackgroundColor: AppColors.primary
+                                    .withOpacity(0.5),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    'Continue',
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: AppColors.onPrimary,
-                                      fontSize: 16,
+                                  if (_isSaving)
+                                    const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.onPrimary,
+                                      ),
+                                    )
+                                  else ...[
+                                    Text(
+                                      'Continue',
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: AppColors.onPrimary,
+                                        fontSize: 16,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  const Icon(Icons.arrow_forward, size: 20),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.arrow_forward, size: 20),
+                                  ],
                                 ],
                               ),
                             ),
@@ -174,6 +185,33 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     );
   }
 
+  Future<void> _saveRole() async {
+    final selectedRole = _selectedRole;
+    if (selectedRole == null) return;
+
+    final role = UserRole.values.byName(selectedRole);
+    setState(() => _isSaving = true);
+
+    try {
+      ref.read(userRoleProvider.notifier).state = role;
+      await ref.read(authServiceProvider).saveUserRole(role);
+      if (!mounted) return;
+
+      if (role == UserRole.patient) {
+        context.go('/patient/profile-setup');
+      } else {
+        context.go('/home');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save role: $error')));
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
   Widget _buildRoleCard({
     required String role,
     required IconData icon,
@@ -190,10 +228,14 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFFBFF) : AppColors.surfaceContainerLowest,
+          color: isSelected
+              ? const Color(0xFFFFFBFF)
+              : AppColors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.surfaceContainerHigh,
+            color: isSelected
+                ? AppColors.primary
+                : AppColors.surfaceContainerHigh,
             width: 2,
           ),
           boxShadow: isSelected
@@ -202,7 +244,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                     color: Colors.black.withOpacity(0.1),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -229,25 +271,22 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: AppColors.onSurface,
-                          fontSize: 18,
-                        ),
+                      color: AppColors.onSurface,
+                      fontSize: 18,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
             ),
             if (isSelected)
-              const Icon(
-                Icons.check_circle,
-                color: AppColors.primary,
-              ),
+              const Icon(Icons.check_circle, color: AppColors.primary),
           ],
         ),
       ),

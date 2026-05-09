@@ -23,7 +23,12 @@ class _PushNotificationInitializerState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initialize();
+      unawaited(
+        Future<void>.delayed(const Duration(milliseconds: 300), () async {
+          if (!mounted) return;
+          await _initialize();
+        }),
+      );
     });
   }
 
@@ -44,7 +49,6 @@ class _PushNotificationInitializerState
   Widget build(BuildContext context) {
     ref.listen<UserRole>(userRoleProvider, (_, next) {
       unawaited(PushNotificationService.syncRoleTopic(next));
-      unawaited(PushNotificationService.registerCurrentToken(next));
     });
 
     return widget.child;
